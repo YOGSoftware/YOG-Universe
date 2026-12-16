@@ -12,7 +12,7 @@ For the static study studio alone, follow the [standalone instructions](README.m
 
 YOG Software LLC is the California-registered publisher. It distributes YOG Universe without hosting or accessing student records. Direct requests about school records to the school or administrator running your installation.
 
-Guest practice needs no account. New learner signups are closed by default. An authorized operator who has arranged the appropriate notices, permissions and student-record procedures can start with `python3 start.py --allow-registration` (Windows uses `py -3 start.py --allow-registration`). Restart without the switch to close signup. Existing accounts can still sign in. The software does not verify parental consent. [Privacy and sharing](frontend/interfaces/learning_shared/privacy.html) · [Third-party materials and reuse](THIRD-PARTY-NOTICES.md)
+Guest practice needs no account. New learner signups are closed by default. An authorized operator who has arranged the appropriate notices, permissions and student-record procedures can start with `python3 start.py --allow-registration` (Windows uses `py -3 start.py --allow-registration`). Restart without the switch to close signup. Existing accounts can still sign in. The software does not verify parental consent. [Privacy](frontend/interfaces/learning_shared/privacy.html) · [Third-party materials and reuse](THIRD-PARTY-NOTICES.md)
 
 ## Learn with someone else
 

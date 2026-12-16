@@ -2,7 +2,7 @@
 
 YOG Universe is an open-source study app for K–12 learners. Start as a guest, work offline, and choose whether to connect to a school or exchange lessons by invitation.
 
-[Download the latest ZIP](https://github.com/YOGSoftware/YOG-Universe/archive/refs/heads/main.zip) · [Installation guide](GETTING-STARTED.md) · [Privacy and sharing](https://yogsoftware.com/universe/privacy.html)
+[Download the latest ZIP](https://github.com/YOGSoftware/YOG-Universe/archive/refs/heads/main.zip) · [Installation guide](GETTING-STARTED.md) · [Privacy](https://yogsoftware.com/universe/privacy.html)
 
 ## Run the full library
 

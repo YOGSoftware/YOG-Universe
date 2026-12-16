@@ -24,7 +24,7 @@ function btn(label,action,i='arrow',extra=''){return `<button class="btn ${extra
 function bandSelect(){return `<select class="band-select" id="grade-band" aria-label="Choose grade band">${GRADE_BANDS.map(b=>`<option ${b===progress.band?'selected':''} value="${b}">Grades ${b}</option>`).join('')}</select>`;}
 const statusLabels={submitted:'Awaiting review',pending:'Review period',settled:'Reward awarded',rejected:'Ready to revise',challenged:'Under discussion'};
 function statusPill(status){return `<span class="pill ${status==='pending'?'gold':status==='rejected'||status==='challenged'?'orange':''}">${esc(statusLabels[status]||status)}</span>`;}
-const privacyLink = `<a href="${location.pathname.startsWith('/learn/') ? '/privacy' : 'https://yogsoftware.com/universe/privacy.html'}" target="_blank" rel="noopener noreferrer">Privacy and sharing</a>`;
+const privacyLink = `<a href="${location.pathname.startsWith('/learn/') ? '/privacy' : 'https://yogsoftware.com/universe/privacy.html'}" target="_blank" rel="noopener noreferrer">Privacy</a>`;
 function shell(content){
  const stats=progressStats(progress), teacher=state.mode==='educator';
  const nav=teacher?[['home','home','Overview'],['map','route','Learning map'],['explore','book','Learning library'],['classroom','users','Teaching studio'],['journey','route','My journey'],['rewards','coin','Rewards']]:[['home','home','My learning'],['map','route','Learning map'],['explore','compass','Explore quests'],['journey','route','My journey'],['rewards','coin','My rewards'],['achievements','medal','Achievements']];
