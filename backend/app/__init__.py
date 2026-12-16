@@ -1,0 +1,1 @@
+"""YOG Universe education service."""

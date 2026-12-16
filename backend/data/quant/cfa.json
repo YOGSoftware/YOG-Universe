@@ -1,0 +1,1807 @@
+{
+  "id": "cfa",
+  "version": "1.0.0",
+  "title": "CFA-aligned finance foundations for a new quant",
+  "description": "Twelve original, mentor-led lessons connect financial reasoning, quantitative work and professional judgement. Each lesson includes three explicit knowledge points, a worked example, original checks and a transfer task with a human-review rubric.",
+  "scope": "Independent Level I-oriented foundation and selected advanced bridges, using the official broad 2027 topic map checked on 2026-11-16. Covers all ten broad Level I areas at introductory depth, with an additional data-science lesson and an integrated research capstone. It is not a complete CFA Level I–III exam preparation course, an official curriculum, an authorized question bank or an endorsement by CFA Institute. Official readings, learning outcome statements and exam questions are not reproduced. Sources support topic alignment and direct learners to official resources; teaching prose, synthetic scenarios and assessments are newly authored.",
+  "source_references": [
+    {
+      "id": "cfa-curriculum",
+      "title": "CFA Institute curriculum overview: broad program topic alignment",
+      "url": "https://www.cfainstitute.org/programs/cfa-program/curriculum"
+    },
+    {
+      "id": "cfa-cbok",
+      "title": "CFA Institute Candidate Body of Knowledge: 2027 topic map",
+      "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources/cbok"
+    },
+    {
+      "id": "cfa-2027-update",
+      "title": "CFA Institute announcement of the 2027 curriculum changes",
+      "url": "https://www.cfainstitute.org/about/press-room/2026/cfa-institute-announces-updates-to-cfa-program-curriculum"
+    },
+    {
+      "id": "cfa-candidate",
+      "title": "Official CFA candidate resources and licensed study materials",
+      "url": "https://www.cfainstitute.org/programs/cfa-program/candidate-resources"
+    },
+    {
+      "id": "cfa-permissions",
+      "title": "CFA Institute copyright permissions and reprints policy",
+      "url": "https://www.cfainstitute.org/about/governance/policies/copyright-permissions-reprints"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "cfa-01",
+      "order": 1,
+      "title": "Ethics: make an analysis another person can trust",
+      "stage": "foundation",
+      "prerequisites": [],
+      "estimated_minutes": 45,
+      "objectives": [
+        "Distinguish a reproducible result from an attractive claim.",
+        "Identify incentives and information restrictions before using data.",
+        "Communicate performance with costs, uncertainty and selection rules."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-01-kp1",
+          "title": "A performance claim needs a measurement contract",
+          "explanation": "Before announcing a return, define the account, dates, price conventions, distributions, fees and benchmark. A net number is meaningful only after saying which costs it includes. Retain the underlying observations so another analyst can reconstruct the result; a screenshot of a profitable trade is not a complete strategy record.",
+          "formula": "In the stated one-period toy convention: net return = gross return − costs as a fraction of beginning capital.",
+          "assumptions": [
+            "No external cash flows in the measurement period.",
+            "The cost convention is explicitly stated; real fee accrual can require a different calculation."
+          ],
+          "common_mistake": "Comparing a gross strategy return with a net benchmark, or omitting unsuccessful trades.",
+          "check_yourself": "What precisely would a colleague need to reproduce your return?"
+        },
+        {
+          "id": "cfa-01-kp2",
+          "title": "Information rights and conflicts precede modelling",
+          "explanation": "Public availability, permission to use, confidentiality and reliability are separate questions. Record where data came from and when it became available. If you or your employer benefit from a recommended trade, surface that conflict and follow the relevant supervision process. An accurate model does not excuse an improper data source.",
+          "formula": "Data admissibility check = provenance + permitted use + availability time + conflict review.",
+          "assumptions": [
+            "This is an original research-workflow exercise, not a substitute for the applicable professional rules.",
+            "Uncertainty about confidential or material nonpublic information is escalated before trading or disclosure."
+          ],
+          "common_mistake": "Assuming a leaked file is usable because somebody posted it online.",
+          "check_yourself": "Would you be comfortable documenting how each input was obtained?"
+        },
+        {
+          "id": "cfa-01-kp3",
+          "title": "Report the experiment you actually ran",
+          "explanation": "Separate observations, modelling choices and interpretation. Report the entire evaluation window, important failed variants and limitations rather than presenting the best run as a preselected strategy. If an error changes the conclusion, preserve the previous version, correct the record and notify the relevant reviewer or recipient.",
+          "formula": "Claim ledger: question → frozen method → dated inputs → result → limitations → correction history.",
+          "assumptions": [
+            "A research report names its intended audience and decision.",
+            "Exploratory findings are labelled exploratory; review does not turn them into guarantees."
+          ],
+          "common_mistake": "Calling a repeatedly tuned backtest an untouched out-of-sample result.",
+          "check_yourself": "Which sentence in your report would change if one cost estimate doubled?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic one-period strategy starts with $10,000 and earns 6% before costs. Transaction and management costs are $80 and $40, charged at period end. There are no external cash flows. Prepare an honest net-return statement.",
+        "steps": [
+          "Gross profit = 10,000 × 0.06 = $600.",
+          "Total stated costs = 80 + 40 = $120; net profit = $480.",
+          "Ending wealth = $10,480; net return = 480 / 10,000 = 4.8%.",
+          "State the period, no-flow assumption and included costs; do not describe a synthetic result as a live client track record."
+        ],
+        "answer": "4.8% net return under the stated cost convention; $10,480 ending wealth.",
+        "interpretation": "The calculation is auditable, but it establishes neither future performance nor compliance with every professional standard."
+      },
+      "questions": [
+        {
+          "id": "cfa-01-q1",
+          "type": "numeric",
+          "prompt": "A toy account starts at $5,000, gains $300 gross, then pays $80 of stated costs at period end. No external flows occur. What is the net return in percent?",
+          "knowledge_point_ids": [
+            "cfa-01-kp1"
+          ],
+          "answer": 4.4,
+          "absolute_tolerance": 0.001,
+          "unit": "percent",
+          "hint": "Subtract dollar costs before dividing by beginning wealth.",
+          "explanation": "Net profit is 300 − 80 = 220; 220 / 5,000 × 100 = 4.4%.",
+          "remediation": "Draw beginning wealth, gross profit, costs and ending wealth as four separate entries."
+        },
+        {
+          "id": "cfa-01-q2",
+          "type": "multiple_choice",
+          "prompt": "A colleague offers a confidential issuer spreadsheet and says the model would be much better with it. What is the appropriate first research action?",
+          "knowledge_point_ids": [
+            "cfa-01-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Fit the model now and remove the file later."
+            },
+            {
+              "id": "b",
+              "text": "Pause use, document the concern and seek the authorized compliance/supervisory review."
+            },
+            {
+              "id": "c",
+              "text": "Use it if cross-validation improves."
+            },
+            {
+              "id": "d",
+              "text": "Rename the columns so the source is less obvious."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Predictive accuracy cannot decide whether information may be used.",
+          "explanation": "The information restriction must be resolved through the proper process before model use. Validation results do not grant permission.",
+          "remediation": "Create separate checklist columns for data quality and data admissibility."
+        },
+        {
+          "id": "cfa-01-q3",
+          "type": "short_response",
+          "prompt": "You tested 40 strategy variations and selected the highest historical Sharpe ratio. Write three sentences for a mentor that describe this result honestly.",
+          "knowledge_point_ids": [
+            "cfa-01-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Labels the result as selected after exploration.",
+              "points": 1
+            },
+            {
+              "criterion": "Discloses the search or selection process.",
+              "points": 1
+            },
+            {
+              "criterion": "Proposes an untouched or future evaluation and avoids a performance guarantee.",
+              "points": 1
+            }
+          ],
+          "model_answer": "This is the strongest historical result among 40 explored specifications, so its estimated performance is subject to selection bias. I will retain and disclose the search log and costs rather than presenting the chosen specification as preplanned. I will freeze the rule before an untouched evaluation and report uncertainty and failures as well as successes.",
+          "hint": "Tell the mentor what was known before the experiment and what was chosen afterward.",
+          "explanation": "An honest account of selection makes later statistical assessment possible; it does not erase selection bias by itself.",
+          "remediation": "Rewrite the report as a dated sequence of decisions and identify the first genuinely unseen period."
+        }
+      ],
+      "mentor_prompt": "Bring a one-page research integrity checklist. Defend the data rights, timing, costs and correction process for one proposed analysis.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-candidate",
+        "cfa-permissions"
+      ]
+    },
+    {
+      "id": "cfa-02",
+      "order": 2,
+      "title": "Rates, returns and dated cash flows",
+      "stage": "foundation",
+      "prerequisites": [
+        "cfa-01",
+        "stats-01"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Move a certain cash flow between two dates using a stated compounding rule.",
+        "Separate average periodic returns from cumulative wealth growth.",
+        "Match the discount rate to the currency, timing and risk assumptions of a cash flow."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-02-kp1",
+          "title": "Discounting is a timeline calculation",
+          "explanation": "Write the date of each cash flow before entering a formula. With an effective per-period rate r, one unit today becomes 1+r next period; discounting reverses that growth. Sum present values only after expressing every amount at the same valuation date. Nominal annual rates and effective annual rates are not interchangeable.",
+          "formula": "PV = FV / (1+r)^n; PV(stream) = Σ CF_t / (1+r)^t for a constant effective rate.",
+          "assumptions": [
+            "Cash-flow dates coincide with the defined periods.",
+            "The example uses a constant effective rate; an observed term structure requires date-specific discount factors."
+          ],
+          "common_mistake": "Discounting a two-year amount once, or entering 5 instead of 0.05.",
+          "check_yourself": "What date and rate period does every symbol represent?"
+        },
+        {
+          "id": "cfa-02-kp2",
+          "title": "Compounded wealth differs from the arithmetic mean",
+          "explanation": "A periodic return applies to the wealth left by the previous period. Multiply growth factors to compute the cumulative return. The arithmetic mean summarizes the sampled one-period returns; the geometric mean summarizes constant-rate historical compounding. Cash flows from investors require a separately defined money-weighted or time-weighted calculation.",
+          "formula": "Cumulative return = Π(1+r_t) − 1; geometric mean = [Π(1+r_t)]^(1/T) − 1.",
+          "assumptions": [
+            "Returns include any distributions under a consistent reinvestment convention.",
+            "There are no external investor cash flows in the simple compounded-wealth example."
+          ],
+          "common_mistake": "Adding +20% and −10% and calling the total +10%.",
+          "check_yourself": "What happens to $100 after +20% followed by −10%?"
+        },
+        {
+          "id": "cfa-02-kp3",
+          "title": "A rate carries an economic meaning",
+          "explanation": "A discount rate is a modelling input, not a universal property of money. Distinguish a contractual yield from an expected risky return, and nominal amounts from inflation-adjusted amounts. Higher risky expected cash flows cannot safely be discounted at an arbitrary low rate just to make a project attractive; identify the valuation framework first.",
+          "formula": "Value = Σ expected cash flow_t × an appropriate discount factor_t; the risk treatment must be consistent.",
+          "assumptions": [
+            "Cash flow and discount rate use the same currency and nominal/real convention.",
+            "The treatment of uncertainty is specified rather than hidden in a calculator input."
+          ],
+          "common_mistake": "Treating a quoted risky yield as a guaranteed realized return.",
+          "check_yourself": "If the cash flows are expressed in today's purchasing power, what rate convention is needed?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A certain payment of $1,100 arrives in one year. The effective one-year rate is 10%. Separately, a no-flow $100 investment earns +20% then −10%. Compute present value and cumulative growth.",
+        "steps": [
+          "PV = 1,100 / 1.10 = $1,000.",
+          "After the first return, wealth is 100 × 1.20 = $120.",
+          "After the second, wealth is 120 × 0.90 = $108.",
+          "Cumulative return = 108/100 − 1 = 8%; arithmetic average return is (20% − 10%)/2 = 5%, which is a different quantity."
+        ],
+        "answer": "$1,000 present value; 8% cumulative two-period return.",
+        "interpretation": "The example separates a valuation date transformation from a realized wealth path; both need explicit time conventions."
+      },
+      "questions": [
+        {
+          "id": "cfa-02-q1",
+          "type": "numeric",
+          "prompt": "What is the present value, in dollars, of a certain $1,210 payment in two years at an effective annual rate of 10%?",
+          "knowledge_point_ids": [
+            "cfa-02-kp1"
+          ],
+          "answer": 1000,
+          "absolute_tolerance": 0.01,
+          "unit": "USD",
+          "hint": "Two annual periods require a squared growth factor.",
+          "explanation": "1,210 / 1.10² = $1,000.",
+          "remediation": "Label the timeline 0, 1, 2 and accumulate $1,000 forward to check the inverse calculation."
+        },
+        {
+          "id": "cfa-02-q2",
+          "type": "multiple_choice",
+          "prompt": "A no-flow portfolio rises 25% in year one and falls 20% in year two. Which statement is correct?",
+          "knowledge_point_ids": [
+            "cfa-02-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Its cumulative return is +5%."
+            },
+            {
+              "id": "b",
+              "text": "Its cumulative return is 0%, although its arithmetic average annual return is +2.5%."
+            },
+            {
+              "id": "c",
+              "text": "Its geometric mean is +2.5%."
+            },
+            {
+              "id": "d",
+              "text": "Its ending wealth depends on the order of these two returns even with no flows."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Multiply 1.25 by 0.80.",
+          "explanation": "The growth-factor product is 1.00. The arithmetic mean is (25−20)/2 = 2.5%; it does not describe compounded growth.",
+          "remediation": "Compare an arithmetic average with a wealth-index chart for the same two observations."
+        },
+        {
+          "id": "cfa-02-q3",
+          "type": "short_response",
+          "prompt": "A teammate discounts real euro cash flows using a nominal dollar corporate bond yield. Identify three checks needed before accepting the valuation.",
+          "knowledge_point_ids": [
+            "cfa-02-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Flags the real versus nominal mismatch.",
+              "points": 1
+            },
+            {
+              "criterion": "Flags the currency mismatch or requires explicit currency conversion/valuation consistency.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks cash-flow risk, timing and rate/discount-factor assumptions.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would first align inflation conventions: real cash flows need a consistent real valuation framework. I would align currency or explicitly model conversion rather than applying a dollar rate to euro amounts. I would then check whether the bond yield's credit risk, maturity and compounding assumptions match the cash flows being valued.",
+          "hint": "Match units and uncertainty before judging whether the resulting price looks plausible.",
+          "explanation": "A precise calculation can still be economically incoherent when its cash-flow and rate conventions differ.",
+          "remediation": "Write a unit label next to each cash flow and a separate justification for each discount factor."
+        }
+      ],
+      "mentor_prompt": "Explain the difference between expected return, discount rate and realized return without using them as synonyms. Reproduce the example from a blank timeline.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-03",
+      "order": 3,
+      "title": "Economics: inflation, currencies and scenarios",
+      "stage": "foundation",
+      "prerequisites": [
+        "cfa-02"
+      ],
+      "estimated_minutes": 50,
+      "objectives": [
+        "Translate nominal growth into purchasing-power growth.",
+        "Read a currency quote before describing appreciation.",
+        "Convert a macro story into conditional scenarios rather than a certain forecast."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-03-kp1",
+          "title": "Real growth removes the price-level change",
+          "explanation": "Nominal growth measures currency units; real growth measures purchasing power relative to a specified price index. Divide the nominal growth factor by the inflation growth factor. Subtracting inflation is a useful small-rate approximation, not the exact identity. A broad consumer index may not match a particular investor's liabilities.",
+          "formula": "Real return = (1+nominal return)/(1+inflation) − 1.",
+          "assumptions": [
+            "Return and inflation cover the same dates.",
+            "The selected price index is relevant to the purchasing-power question."
+          ],
+          "common_mistake": "Subtracting large rates and treating the approximation as exact.",
+          "check_yourself": "Why does 10% nominal growth with 10% inflation leave purchasing power unchanged?"
+        },
+        {
+          "id": "cfa-03-kp2",
+          "title": "Currency direction comes from the quote units",
+          "explanation": "A quote of 1.10 USD/EUR means one euro costs 1.10 dollars. If it rises, a euro buys more dollars and the euro appreciates against the dollar. Reversing the quote also reverses the growth calculation, so the percentage changes need not have equal magnitudes. Always write units before describing a currency move.",
+          "formula": "Return on the quoted base currency = new quote / old quote − 1, for quote units held fixed.",
+          "assumptions": [
+            "The quote's numerator and denominator are explicitly labelled.",
+            "No interest income or conversion costs are included in this spot-price comparison."
+          ],
+          "common_mistake": "Saying that the dollar appreciates merely because a displayed USD/EUR number increases.",
+          "check_yourself": "How many dollars buy one euro before and after the change?"
+        },
+        {
+          "id": "cfa-03-kp3",
+          "title": "Macro narratives require a mechanism and alternatives",
+          "explanation": "A rate announcement, inflation surprise and growth shock can affect both expected cash flows and discount rates. Prices react to news relative to prior expectations, not simply to the sign of the announced variable. Sketch alternative mechanisms, horizons and affected assets; then identify data that could challenge the story.",
+          "formula": "Scenario value change = effect through cash-flow expectations + effect through discount rates + interactions; this is a reasoning decomposition, not an exact pricing identity.",
+          "assumptions": [
+            "Scenario probabilities and sensitivities are estimates, not known constants.",
+            "Historical correlation does not identify a policy intervention's causal effect."
+          ],
+          "common_mistake": "Turning 'rates increased' into a universal prediction for every equity or currency.",
+          "check_yourself": "What was already priced in, and what competing explanation fits the same observation?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "An investment gains 8% nominally while the relevant price index rises 3%. A separate currency quote moves from 1.10 to 1.21 USD/EUR. Compute the two changes with units.",
+        "steps": [
+          "Real growth factor = 1.08 / 1.03 = 1.04854369.",
+          "Real return = 4.8544%, compared with the 5% subtraction approximation.",
+          "Euro spot-price return in dollars = 1.21/1.10 − 1 = 10%.",
+          "The reciprocal quote falls from 0.90909 to 0.82645 EUR/USD: dollar change in euro terms is −9.0909%, not −10%."
+        ],
+        "answer": "4.8544% real investment return; the euro appreciates 10% in dollar terms.",
+        "interpretation": "Both calculations are descriptive. Neither is a forecast of future inflation or exchange rates."
+      },
+      "questions": [
+        {
+          "id": "cfa-03-q1",
+          "type": "numeric",
+          "prompt": "A nominal annual return is 7% and same-year inflation is 2%. What is the exact real return in percent?",
+          "knowledge_point_ids": [
+            "cfa-03-kp1"
+          ],
+          "answer": 4.90196078431373,
+          "absolute_tolerance": 0.001,
+          "unit": "percent",
+          "hint": "Divide 1.07 by 1.02 before subtracting one.",
+          "explanation": "(1.07/1.02 − 1) × 100 = 4.90196%. The 5% subtraction is an approximation.",
+          "remediation": "Use a $100 basket-cost example to distinguish more dollars from more purchasing power."
+        },
+        {
+          "id": "cfa-03-q2",
+          "type": "multiple_choice",
+          "prompt": "A quote rises from 150 to 165 JPY/USD. Which description follows directly?",
+          "knowledge_point_ids": [
+            "cfa-03-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "The yen appreciates 10% against the dollar."
+            },
+            {
+              "id": "b",
+              "text": "The dollar appreciates 10% in yen terms."
+            },
+            {
+              "id": "c",
+              "text": "Both currencies appreciate against each other."
+            },
+            {
+              "id": "d",
+              "text": "The dollar must have earned a positive real return."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Read the denominator: one dollar now buys how many yen?",
+          "explanation": "One dollar buys 165 instead of 150 yen, a 10% increase. No price-index or investment-income information was supplied.",
+          "remediation": "Rewrite the quote as a sentence before computing a percentage change."
+        },
+        {
+          "id": "cfa-03-q3",
+          "type": "short_response",
+          "prompt": "A central bank raises its policy rate and an equity index rises that day. Give two plausible mechanisms and one reason the observation does not by itself establish causality.",
+          "knowledge_point_ids": [
+            "cfa-03-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Supplies a plausible expectations or information mechanism.",
+              "points": 1
+            },
+            {
+              "criterion": "Supplies a distinct competing channel or concurrent-news explanation.",
+              "points": 1
+            },
+            {
+              "criterion": "Explains the missing counterfactual or confounding issue.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The increase may have been smaller than investors expected, reducing the expected future discount-rate path. The announcement might also have conveyed stronger growth information, or unrelated earnings news might have lifted cash-flow expectations. One same-day price move lacks the counterfactual needed to isolate the policy decision's causal effect.",
+          "hint": "Distinguish the announced level from the surprise relative to expectations.",
+          "explanation": "Multiple channels can operate with opposite signs; a post-event correlation cannot identify their separate contributions.",
+          "remediation": "Draw two causal diagrams with different confounders and list the additional data each would require."
+        }
+      ],
+      "mentor_prompt": "Prepare a three-scenario macro memo with explicit quote units, inflation conventions and one disconfirming observation for each scenario.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-04",
+      "order": 4,
+      "title": "Financial statements: reconcile profit, cash and capital",
+      "stage": "foundation",
+      "prerequisites": [
+        "cfa-02"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Reconcile the balance-sheet identity.",
+        "Explain why reported profit can differ from cash generation.",
+        "Interpret a ratio using its denominator, timing and business context."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-04-kp1",
+          "title": "The balance sheet is a dated stock",
+          "explanation": "Assets describe resources at a point in time; liabilities and equity describe financing claims. The identity must reconcile, but equality alone says nothing about asset quality or profitability. Compare stock measures with other stock measures on the same date, and use an appropriate average balance when relating a period's income to capital employed.",
+          "formula": "Assets = liabilities + equity; current ratio = current assets / current liabilities.",
+          "assumptions": [
+            "Amounts use compatible accounting scope and currency.",
+            "Averages rather than end-of-period balances may be appropriate for income-to-capital ratios."
+          ],
+          "common_mistake": "Mixing a quarterly income flow with an annual capital measure without checking the dates.",
+          "check_yourself": "Which numbers are measured over a period and which at a date?"
+        },
+        {
+          "id": "cfa-04-kp2",
+          "title": "Accrual profit and operating cash answer different questions",
+          "explanation": "Revenue recognition, expenses, noncash charges and working-capital movements separate net income from operating cash flow. A rise in receivables can increase recognized revenue without producing immediate cash. Neither profit nor cash flow should be treated as self-authenticating; reconcile them and examine the underlying business event and accounting treatment.",
+          "formula": "Simplified reconciliation: operating cash flow = net income + noncash charges − increase in operating working capital, plus other relevant adjustments.",
+          "assumptions": [
+            "This is a simplified bridge; real reporting classifications and adjustments differ.",
+            "Working capital is defined consistently and excludes items treated elsewhere."
+          ],
+          "common_mistake": "Assuming positive earnings imply enough cash to service all obligations.",
+          "check_yourself": "How would an unpaid credit sale affect profit and cash differently?"
+        },
+        {
+          "id": "cfa-04-kp3",
+          "title": "Ratios are decompositions, not verdicts",
+          "explanation": "A ratio compresses a business question. A high return on equity can reflect strong margins, efficient asset use or substantial leverage; it is not automatically better operational performance. Compare comparable firms and periods, inspect unusual items and show the denominator. If equity is near zero or negative, ordinary ROE interpretation can fail.",
+          "formula": "ROE = net income / average equity; under consistent definitions, ROE = net margin × asset turnover × assets/equity.",
+          "assumptions": [
+            "The numerator and all denominators cover compatible entities and periods.",
+            "The simple decomposition needs positive, meaningful denominator values."
+          ],
+          "common_mistake": "Ranking companies by ROE without considering leverage or a shrinking equity base.",
+          "check_yourself": "Could ROE rise while the underlying operating business becomes weaker?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic company has assets of $500m, liabilities of $300m and equity of $200m at both the beginning and end of the year. Net income is $30m, depreciation $20m and operating working capital rises $10m. No other operating cash adjustments apply.",
+        "steps": [
+          "Check the balance sheet: 500 = 300 + 200, in millions.",
+          "Simplified operating cash flow = 30 + 20 − 10 = $40m.",
+          "Average equity is $200m; ROE = 30/200 = 15%.",
+          "Profit, operating cash and ROE answer different questions; none alone establishes valuation or financial resilience."
+        ],
+        "answer": "$40m operating cash flow and 15% ROE under the stated simplifications.",
+        "interpretation": "The $10m working-capital use explains why adding a noncash charge does not make all of it available cash."
+      },
+      "questions": [
+        {
+          "id": "cfa-04-q1",
+          "type": "numeric",
+          "prompt": "Current assets are $120m and current liabilities are $80m on the same date. What is the current ratio?",
+          "knowledge_point_ids": [
+            "cfa-04-kp1"
+          ],
+          "answer": 1.5,
+          "absolute_tolerance": 0.001,
+          "unit": "times",
+          "hint": "Use current liabilities as the denominator.",
+          "explanation": "120/80 = 1.5 times. This alone does not show whether all current assets are readily convertible to cash.",
+          "remediation": "Separate current and total balance-sheet measures before constructing the ratio."
+        },
+        {
+          "id": "cfa-04-q2",
+          "type": "multiple_choice",
+          "prompt": "A firm records a $10m credit sale with no cash collected yet. Ignore costs and tax for this question. Which immediate effect is consistent with accrual accounting?",
+          "knowledge_point_ids": [
+            "cfa-04-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Revenue and cash both rise $10m."
+            },
+            {
+              "id": "b",
+              "text": "Revenue and receivables can rise while cash does not."
+            },
+            {
+              "id": "c",
+              "text": "The sale can never affect reported profit until collection."
+            },
+            {
+              "id": "d",
+              "text": "Only financing cash flow rises."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Recognizing a sale and receiving payment are distinct events.",
+          "explanation": "Accrual revenue can precede cash collection. The receivable records the claim to receive cash later.",
+          "remediation": "Create separate journal-style columns for income, receivables and cash."
+        },
+        {
+          "id": "cfa-04-q3",
+          "type": "short_response",
+          "prompt": "Two firms report the same ROE. One finances assets mostly with equity and the other with debt. Explain why a mentor should not infer equal operating quality or equal risk.",
+          "knowledge_point_ids": [
+            "cfa-04-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Separates operating performance from financial leverage.",
+              "points": 1
+            },
+            {
+              "criterion": "Explains that the equity denominator affects ROE.",
+              "points": 1
+            },
+            {
+              "criterion": "Requests additional evidence such as margins, asset turnover, debt service or reporting quality.",
+              "points": 1
+            }
+          ],
+          "model_answer": "Equal ROE can arise from different combinations of margins, asset turnover and leverage. A more debt-funded firm may amplify returns to a smaller equity base while taking greater debt-service and downside risk. I would compare the operating components, debt obligations and accounting adjustments before drawing a quality conclusion.",
+          "hint": "Decompose the ratio instead of treating it as a single score.",
+          "explanation": "The decomposition exposes economically different paths to the same headline number.",
+          "remediation": "Calculate a simple margin × turnover × leverage example for each firm and state the risks not captured by ROE."
+        }
+      ],
+      "mentor_prompt": "Bring a reconciled three-column note: reported profit, operating cash generation and financing obligations. Identify one accounting judgement that could alter your conclusion.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-05",
+      "order": 5,
+      "title": "Corporate finance: invest capital with a decision rule",
+      "stage": "application",
+      "prerequisites": [
+        "cfa-04"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Compute project NPV from incremental dated cash flows.",
+        "Explain when a weighted capital cost can serve as a discount-rate input.",
+        "Separate financing incentives and governance from project arithmetic."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-05-kp1",
+          "title": "NPV compares a cost with the value of incremental benefits",
+          "explanation": "Start from the cash flows that change because the project is accepted. Include opportunity costs and interactions with existing activities; exclude a past expenditure that cannot be changed by today's decision. Discount the future incremental cash flows to the decision date and subtract the initial investment. Positive NPV is conditional on the assumptions, not a guarantee of realized profit.",
+          "formula": "NPV = −I_0 + Σ CF_t/(1+r)^t.",
+          "assumptions": [
+            "CF_t are incremental cash flows after the relevant taxes and investment needs.",
+            "The discount rate and scenario assumptions fit the project risk and currency."
+          ],
+          "common_mistake": "Counting accounting earnings instead of cash flows, or counting a sunk cost as a new outlay.",
+          "check_yourself": "Which cash flows disappear if the project is rejected?"
+        },
+        {
+          "id": "cfa-05-kp2",
+          "title": "Capital-cost inputs must fit the cash-flow claim",
+          "explanation": "A company has different claimholders, including lenders and owners. A weighted average cost of capital combines required returns under a specified capital structure and tax treatment. It is not a universal rate for every project: financing policy, currency, risk and the definition of cash flow must be consistent. Do not deduct financing costs in cash flow and then inadvertently count them again through the rate.",
+          "formula": "Illustrative WACC = w_E × r_E + w_D × r_D × (1−tax rate), with w_E+w_D=1.",
+          "assumptions": [
+            "Weights and return estimates match the valuation framework, commonly using market values.",
+            "The tax-shield assumption and ability to use deductions are explicitly considered."
+          ],
+          "common_mistake": "Applying a firm's low blended rate to a much riskier unrelated project.",
+          "check_yourself": "Are you valuing all capital providers' cash flows or only equity cash flows?"
+        },
+        {
+          "id": "cfa-05-kp3",
+          "title": "Governance makes the model accountable",
+          "explanation": "A spreadsheet can make an expansion look attractive by optimistic sales, understated working capital or selective terminal assumptions. Record who owns each assumption, who benefits from approval and which thresholds would trigger reconsideration. Present sensitivity and plausible adverse scenarios before the decision, then compare realized outcomes with the approved plan afterward.",
+          "formula": "Decision record = base case + alternative cases + assumption owners + approval conditions + follow-up checks.",
+          "assumptions": [
+            "Scenarios are economically coherent rather than independently changing mutually dependent inputs.",
+            "Governance review complements rather than replaces financial analysis."
+          ],
+          "common_mistake": "Treating a single positive NPV estimate as enough evidence to approve any project.",
+          "check_yourself": "Which two assumptions could reverse the decision, and who can verify them?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A project costs $100 today and produces $60 at the end of each of two years. Use a 10% effective annual discount rate. All cash flows are already incremental and include the relevant operating investment effects.",
+        "steps": [
+          "First-year present value = 60/1.10 = 54.54545.",
+          "Second-year present value = 60/1.10² = 49.58678.",
+          "NPV = −100 + 54.54545 + 49.58678 = 4.13223.",
+          "Before recommending acceptance, test whether smaller receipts or a higher justified rate could eliminate this margin."
+        ],
+        "answer": "NPV is approximately $4.13 under the stated assumptions.",
+        "interpretation": "The value margin is small relative to the initial outlay, making assumption review consequential."
+      },
+      "questions": [
+        {
+          "id": "cfa-05-q1",
+          "type": "numeric",
+          "prompt": "A one-year project costs $100 now and pays an incremental $115 in one year. At a 10% effective annual discount rate, what is its NPV in dollars?",
+          "knowledge_point_ids": [
+            "cfa-05-kp1"
+          ],
+          "answer": 4.5454545454545325,
+          "absolute_tolerance": 0.01,
+          "unit": "USD",
+          "hint": "Discount the receipt, then subtract the immediate cost.",
+          "explanation": "NPV = −100 + 115/1.10 = $4.54545, or about $4.55.",
+          "remediation": "Do not confuse $15 undiscounted profit with $4.55 present-value surplus."
+        },
+        {
+          "id": "cfa-05-q2",
+          "type": "multiple_choice",
+          "prompt": "Which proposal most clearly requires revisiting the company's usual discount-rate assumption?",
+          "knowledge_point_ids": [
+            "cfa-05-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "A repeat investment with the same risks and financing framework as existing assets."
+            },
+            {
+              "id": "b",
+              "text": "A project in a different currency and a substantially different risk class."
+            },
+            {
+              "id": "c",
+              "text": "A proposal whose spreadsheet has more decimal places."
+            },
+            {
+              "id": "d",
+              "text": "A project prepared by the same finance team."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Risk and cash-flow units matter more than who prepared the model.",
+          "explanation": "Currency and risk mismatches make a mechanically reused company-wide rate inappropriate without further analysis.",
+          "remediation": "Annotate each project with currency, operating risk, claim being valued and financing assumptions."
+        },
+        {
+          "id": "cfa-05-q3",
+          "type": "short_response",
+          "prompt": "Your NPV model is positive only under a high terminal growth assumption selected by the manager seeking approval. What should a mentor ask you to deliver before the investment decision?",
+          "knowledge_point_ids": [
+            "cfa-05-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Requests transparent justification and ownership of the growth assumption.",
+              "points": 1
+            },
+            {
+              "criterion": "Includes sensitivity or adverse scenarios showing when NPV changes sign.",
+              "points": 1
+            },
+            {
+              "criterion": "Identifies the incentive conflict and an independent review or decision condition.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would document the terminal-growth basis and its economic constraints, show the NPV sensitivity and an adverse but coherent operating scenario, and make the approval incentive visible. An independent reviewer should challenge the assumption and define conditions for approval and later reassessment. I would report the model's conditional result rather than presenting the optimistic case as established value.",
+          "hint": "Make the decision reversible in reasoning even when the expenditure is not reversible.",
+          "explanation": "Governance reduces the chance that an economically influential assumption is concealed by precise arithmetic.",
+          "remediation": "Build a two-variable sensitivity table and write a one-paragraph assumption-challenge memo."
+        }
+      ],
+      "mentor_prompt": "Defend an accept/reject/need-more-evidence decision using a timeline, NPV, two sensitivities and an assumption-owner table.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-06",
+      "order": 6,
+      "title": "Equities: connect a valuation to the business",
+      "stage": "application",
+      "prerequisites": [
+        "cfa-05"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Value a stable hypothetical dividend stream under explicit conditions.",
+        "Distinguish enterprise value from equity value and a multiple from an explanation.",
+        "Expose valuation sensitivity instead of treating price as a precise fact."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-06-kp1",
+          "title": "A dividend model is a constrained cash-flow model",
+          "explanation": "A constant-growth dividend model values future distributions to equity owners. It requires next period's dividend, a required equity return and a sustainable growth assumption below that required return. The model is unsuitable without modification for many early-stage, changing-payout or temporarily distressed businesses. A tiny difference between rate and growth can make its estimate unstable.",
+          "formula": "Equity value per share = D_1/(k_E−g), requiring k_E>g.",
+          "assumptions": [
+            "Dividends grow at a constant rate indefinitely under the model.",
+            "The expected payout, required return and growth rate are economically consistent."
+          ],
+          "common_mistake": "Using last year's dividend as next year's without adjusting it, or allowing g≥k_E.",
+          "check_yourself": "Why does a one-percentage-point change in the denominator matter so much?"
+        },
+        {
+          "id": "cfa-06-kp2",
+          "title": "Know which claim a valuation measure prices",
+          "explanation": "Equity value belongs to shareholders; enterprise measures aim to value the operating business across relevant capital providers. A cash-flow metric and its multiple must refer to compatible claims. Comparing price-to-earnings across firms also requires considering growth, risk, leverage and accounting differences; a lower multiple is a prompt to investigate, not proof of a bargain.",
+          "formula": "Simplified bridge: equity value = enterprise value − debt + excess cash; other claims or adjustments may be needed.",
+          "assumptions": [
+            "The bridge explicitly identifies debt, nonoperating cash and any additional claims.",
+            "A multiple's numerator and denominator describe compatible entities and periods."
+          ],
+          "common_mistake": "Comparing enterprise value with net income as though financing structure were irrelevant.",
+          "check_yourself": "If debt is added while enterprise value is fixed, what happens to the shareholders' residual?"
+        },
+        {
+          "id": "cfa-06-kp3",
+          "title": "Valuation is a distribution of conditional answers",
+          "explanation": "A mentor wants to know why a model produces its result and how it can fail. Vary justified assumptions, inspect cash-flow drivers and distinguish uncertainty in the business from uncertainty in the model itself. Estimate ranges tied to scenarios rather than hiding fragility behind many decimals. A market price disagreement may reflect missing information rather than automatic mispricing.",
+          "formula": "Sensitivity: compare V(k_E,g,cash flows) across coherent scenarios; a point estimate alone omits this information.",
+          "assumptions": [
+            "Changes in growth, reinvestment and risk assumptions are mutually consistent.",
+            "A scenario range is not automatically a statistically calibrated confidence interval."
+          ],
+          "common_mistake": "Calling a hand-picked low/high valuation range a 95% confidence interval.",
+          "check_yourself": "What business observation would make you revise the valuation rather than defend it?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A hypothetical mature firm is expected to pay $2.10 per share next year. The model assumes perpetual 3% dividend growth and a 9% required equity return. Recalculate value if the required return rises to 10% with the other model assumptions held fixed.",
+        "steps": [
+          "Check the model condition: 9% > 3%.",
+          "Base value = 2.10/(0.09−0.03) = $35 per share.",
+          "At 10%, value = 2.10/(0.10−0.03) = $30 per share.",
+          "The $5 decline is 14.2857% of the base estimate, illustrating sensitivity to the required return."
+        ],
+        "answer": "$35 base value and $30 at the higher required return.",
+        "interpretation": "This is a synthetic sensitivity exercise, not an appraisal of a real security or an expected realized loss."
+      },
+      "questions": [
+        {
+          "id": "cfa-06-q1",
+          "type": "numeric",
+          "prompt": "A hypothetical next-year dividend is $1.50, perpetual growth is 2%, and the required equity return is 8%. Under the constant-growth model, what is value per share?",
+          "knowledge_point_ids": [
+            "cfa-06-kp1"
+          ],
+          "answer": 25,
+          "absolute_tolerance": 0.01,
+          "unit": "USD per share",
+          "hint": "Use next year's dividend and decimal rates.",
+          "explanation": "1.50/(0.08−0.02) = $25 per share; the required-return condition is satisfied.",
+          "remediation": "Write D_1, k_E and g separately before entering the denominator."
+        },
+        {
+          "id": "cfa-06-q2",
+          "type": "multiple_choice",
+          "prompt": "A simplified business has enterprise value $120m, debt $30m and excess cash $10m, with no other claims. Which equity value follows from the stated bridge?",
+          "knowledge_point_ids": [
+            "cfa-06-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "$80m"
+            },
+            {
+              "id": "b",
+              "text": "$100m"
+            },
+            {
+              "id": "c",
+              "text": "$140m"
+            },
+            {
+              "id": "d",
+              "text": "$160m"
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Shareholders receive the residual after debt, including excess cash.",
+          "explanation": "Equity value = 120−30+10 = $100m in this simplified capital structure.",
+          "remediation": "Draw the operating-business value and nonoperating cash on one side and claims on the other."
+        },
+        {
+          "id": "cfa-06-q3",
+          "type": "short_response",
+          "prompt": "A model gives an equity value of $35 while the market price is $28. Explain why that difference alone does not establish an arbitrage, and name two checks for the model.",
+          "knowledge_point_ids": [
+            "cfa-06-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Distinguishes model-implied value from a riskless, executable arbitrage.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks at least one cash-flow/growth/reinvestment assumption.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks required return, risk, omitted claims or relevant new information.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The $35 is conditional on uncertain forecasts and a valuation model; it is not a cash flow that can be locked in without risk. I would check whether growth and payouts can be sustained by reinvestment and whether the required return reflects the business risk. I would also reconcile debt and other claims and investigate information the market may be incorporating that my model omits.",
+          "hint": "A price difference becomes an arbitrage only under much stronger replicating and execution conditions.",
+          "explanation": "Valuation disagreement is a research question. It is not by itself a riskless trade.",
+          "remediation": "Produce a base/bear/bull valuation with an explicit list of facts that could invalidate each scenario."
+        }
+      ],
+      "mentor_prompt": "Deliver a valuation note with the claim being valued, a model-suitability argument, two sensitivity checks and one serious competing interpretation.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum",
+        "cfa-2027-update"
+      ]
+    },
+    {
+      "id": "cfa-07",
+      "order": 7,
+      "title": "Fixed income: price, rate sensitivity and credit",
+      "stage": "application",
+      "prerequisites": [
+        "cfa-02",
+        "cfa-05"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Price a simple bond from dated contractual payments.",
+        "Approximate a small parallel yield change with modified duration.",
+        "Separate discount-rate sensitivity from credit-loss assumptions."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-07-kp1",
+          "title": "A bond price discounts a schedule of payments",
+          "explanation": "List each coupon and principal payment before valuing the instrument. With a flat yield assumption, discount every payment at that yield; with a term structure, use a discount factor appropriate to each payment date. A yield-to-maturity is a summary rate solving a price equation, not a guarantee that the investor will realize that return under default, sale or reinvestment changes.",
+          "formula": "Price = Σ coupon_t/(1+y)^t + principal/(1+y)^T for annual payments and a constant effective annual yield.",
+          "assumptions": [
+            "The worked bond has annual fixed coupons and no embedded options.",
+            "The equation treats the listed payments as received; a credit model may need explicit loss treatment."
+          ],
+          "common_mistake": "Discounting only principal, or mixing coupon frequency and yield periods.",
+          "check_yourself": "Which payment dates and principal amount are actually promised?"
+        },
+        {
+          "id": "cfa-07-kp2",
+          "title": "Duration is a local sensitivity approximation",
+          "explanation": "Modified duration translates a small yield move into a first-order proportional price change. The sign is negative for a typical option-free fixed-rate bond: a higher discount rate lowers present value. The approximation omits curvature and may be poor for large or nonparallel changes. Callable instruments can have more complex effective sensitivities.",
+          "formula": "ΔP/P ≈ −D_mod × Δy, where Δy is in decimal units; 50 basis points = 0.005.",
+          "assumptions": [
+            "The duration corresponds to the same yield convention as the shock.",
+            "The first-order approximation is local; convexity and changing cash flows may matter."
+          ],
+          "common_mistake": "Entering 50 rather than 0.005 for a 50-basis-point yield move.",
+          "check_yourself": "Is a duration of 4 a predicted four-percent loss or a sensitivity requiring a yield change?"
+        },
+        {
+          "id": "cfa-07-kp3",
+          "title": "Credit risk concerns both likelihood and severity",
+          "explanation": "A borrower can fail to make a promised payment, and recovery may be incomplete. A basic expected-loss calculation combines default probability with loss given default and exposure over a stated horizon. Market spreads also reflect factors such as liquidity and risk premia, so a spread is not simply a default probability. Expected loss does not describe tail exposure by itself.",
+          "formula": "Simplified expected loss = exposure × PD × LGD, with LGD = 1−recovery fraction.",
+          "assumptions": [
+            "The horizon, exposure definition and conditional loss measure are explicit.",
+            "The simple product assumes the stated parameters adequately summarize the joint loss process."
+          ],
+          "common_mistake": "Treating a 2% credit spread as a 2% default probability.",
+          "check_yourself": "Could two bonds have the same expected loss but different severe-loss outcomes?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A two-year bond has $100 principal, annual $5 coupons and a 4% annual yield. Separately, a bond position has modified duration 4.2 and experiences a 50-basis-point parallel yield rise.",
+        "steps": [
+          "First payment PV = 5/1.04 = 4.80769.",
+          "Second payment contains coupon and principal: 105/1.04² = 97.07840.",
+          "Price = 101.88609, approximately $101.89.",
+          "Duration-only proportional change = −4.2 × 0.005 = −0.021 = −2.1%; this second calculation is an approximation for the stated position, not an exact repricing of the first bond."
+        ],
+        "answer": "$101.89 for the specified bond; approximately −2.1% for the separate duration example.",
+        "interpretation": "The two calculations distinguish exact cash-flow discounting under a model from a local risk summary."
+      },
+      "questions": [
+        {
+          "id": "cfa-07-q1",
+          "type": "numeric",
+          "prompt": "A zero-coupon bond returns $100 in two years. At an effective annual yield of 4%, what is its price?",
+          "knowledge_point_ids": [
+            "cfa-07-kp1"
+          ],
+          "answer": 92.45562130177514,
+          "absolute_tolerance": 0.01,
+          "unit": "USD",
+          "hint": "A zero-coupon bond has one cash flow at maturity.",
+          "explanation": "100/1.04² = $92.45562, approximately $92.46.",
+          "remediation": "Use the timeline to ensure both annual periods are discounted."
+        },
+        {
+          "id": "cfa-07-q2",
+          "type": "multiple_choice",
+          "prompt": "An option-free position has modified duration 5. A small parallel yield rise is 20 basis points. Ignoring convexity, what price change is approximated?",
+          "knowledge_point_ids": [
+            "cfa-07-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "+1%"
+            },
+            {
+              "id": "b",
+              "text": "−1%"
+            },
+            {
+              "id": "c",
+              "text": "−100%"
+            },
+            {
+              "id": "d",
+              "text": "−10%"
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Convert basis points to a decimal yield change.",
+          "explanation": "−5 × 0.002 = −0.01, or −1%. The number is a local approximation.",
+          "remediation": "Practice converting 1, 20, 50 and 100 basis points to decimals before multiplying by duration."
+        },
+        {
+          "id": "cfa-07-q3",
+          "type": "short_response",
+          "prompt": "A $1m exposure has one-year PD of 2% and LGD of 60%. Explain the expected-loss result and why it cannot serve as the maximum possible loss.",
+          "knowledge_point_ids": [
+            "cfa-07-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Computes expected loss of $12,000.",
+              "points": 1
+            },
+            {
+              "criterion": "Explains that expected loss averages across outcomes rather than capping losses.",
+              "points": 1
+            },
+            {
+              "criterion": "Identifies severity, dependence, parameter uncertainty or liquidity as additional risk considerations.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The simple expected loss is 1,000,000 × 0.02 × 0.60 = $12,000. This is an average across the assumed one-year outcomes, not a maximum: the default-loss outcome can be much larger. I would examine the recovery distribution, exposure changes, dependence with other positions and uncertainty in PD/LGD before judging portfolio risk.",
+          "hint": "Contrast a probability-weighted average with a severe single outcome.",
+          "explanation": "A low mean loss can coexist with large tail losses; the parameters also come from estimates.",
+          "remediation": "Write a two-state loss table and compare its mean with its largest loss."
+        }
+      ],
+      "mentor_prompt": "Present a cash-flow schedule, a small rate-shock estimate and a separate credit-loss discussion. Do not use one risk number as a substitute for the other two.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-08",
+      "order": 8,
+      "title": "Derivatives: obligations, optionality and hedging",
+      "stage": "application",
+      "prerequisites": [
+        "cfa-07"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Derive a simple forward price from cash-and-carry reasoning.",
+        "Distinguish option payoff from profit after premium.",
+        "Explain why a hedge can leave basis, liquidity and model risks."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-08-kp1",
+          "title": "A forward locks an exchange, not a free forecast",
+          "explanation": "A forward commits the parties to exchange an asset at a future date for a specified price. In a simple frictionless setting, compare buying the asset today using financing with agreeing to receive it later. A mismatch can create a cash-and-carry opportunity only when the relevant trades, funding and shorting are feasible. The forward price need not equal the expected future spot price.",
+          "formula": "For no income or storage costs and one annual period: F_0 = S_0(1+r). Long forward payoff at maturity = S_T−K.",
+          "assumptions": [
+            "The toy derivation assumes identical borrowing/lending rate, no transaction costs and feasible replication.",
+            "Dividends, carrying costs, collateral, funding and counterparty terms can change real pricing."
+          ],
+          "common_mistake": "Calling the forward price an unbiased or guaranteed prediction of future spot.",
+          "check_yourself": "Which dated cash flows replicate the forward receipt?"
+        },
+        {
+          "id": "cfa-08-kp2",
+          "title": "Optionality creates an asymmetric payoff",
+          "explanation": "A call gives its holder the right, rather than the obligation, to buy at the strike. Its terminal payoff is nonnegative, but buying it costs a premium, so profit may be negative. A put reverses the direction of the exercise benefit. Distinguish a terminal payoff diagram from present valuation and from a path-dependent margin or cash-management problem.",
+          "formula": "Call payoff = max(S_T−K,0); toy terminal profit = payoff − premium, ignoring premium financing. Put payoff = max(K−S_T,0).",
+          "assumptions": [
+            "The exercise style, underlying and maturity are specified.",
+            "The simple profit comparison ignores the time value of the premium and transaction costs."
+          ],
+          "common_mistake": "Claiming a purchased option cannot lose money because its payoff is never negative.",
+          "check_yourself": "At what underlying price would the toy purchased call break even?"
+        },
+        {
+          "id": "cfa-08-kp3",
+          "title": "A hedge targets a risk under assumptions",
+          "explanation": "Choose a hedge by identifying the exposure, horizon, hedge instrument and sensitivity to reduce. A derivative can offset one risk while leaving another: the underlying may differ, sensitivities may change, or liquidity and collateral demands may arise before the final economic offset. State the residual risks and a monitoring rule rather than declaring the portfolio risk-free.",
+          "formula": "Illustrative hedge units = −exposure sensitivity / sensitivity per hedge unit, when a linear local approximation is justified.",
+          "assumptions": [
+            "The risk factor and sensitivities are measured consistently.",
+            "Basis, nonlinear payoff, funding and counterparty effects are assessed separately."
+          ],
+          "common_mistake": "Equating a small local delta with the absence of all possible losses.",
+          "check_yourself": "What could cause the hedge and the underlying exposure to move differently?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A non-income-paying synthetic asset costs $100. The one-year effective financing rate is 5%, with frictionless replication assumptions. Separately, a call with strike $100 costs $4 and expires with the underlying at $112.",
+        "steps": [
+          "Buying the asset with a one-year loan requires $105 at maturity, so the toy no-arbitrage forward price is $105.",
+          "The call's exercise payoff is max(112−100,0) = $12.",
+          "Ignoring premium financing, call profit is 12−4 = $8.",
+          "The call's payoff and profit differ; the forward's $105 is a replication price under assumptions, not a forecast."
+        ],
+        "answer": "$105 forward price; $12 call payoff and $8 simplified call profit.",
+        "interpretation": "Real pricing and hedge implementation require the omitted funding, contract and trading terms to be examined."
+      },
+      "questions": [
+        {
+          "id": "cfa-08-q1",
+          "type": "numeric",
+          "prompt": "In the same no-income, frictionless one-year setting, spot is $80 and the effective financing rate is 4%. What is the no-arbitrage forward price?",
+          "knowledge_point_ids": [
+            "cfa-08-kp1"
+          ],
+          "answer": 83.2,
+          "absolute_tolerance": 0.01,
+          "unit": "USD",
+          "hint": "Accumulate the spot purchase cost for one year.",
+          "explanation": "80 × 1.04 = $83.20.",
+          "remediation": "Write the cash-and-carry financing repayment instead of guessing the future spot price."
+        },
+        {
+          "id": "cfa-08-q2",
+          "type": "multiple_choice",
+          "prompt": "A call has strike $50 and costs $3. At expiry the underlying is $52. Ignoring premium financing and costs, what are payoff and profit?",
+          "knowledge_point_ids": [
+            "cfa-08-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Payoff $2; profit −$1."
+            },
+            {
+              "id": "b",
+              "text": "Payoff $2; profit $2."
+            },
+            {
+              "id": "c",
+              "text": "Payoff −$1; profit −$1."
+            },
+            {
+              "id": "d",
+              "text": "Payoff $5; profit $2."
+            }
+          ],
+          "correct_choice_id": "a",
+          "hint": "The exercise payoff does not subtract the premium.",
+          "explanation": "Payoff is max(52−50,0)=$2. Simplified profit is 2−3=−$1.",
+          "remediation": "Plot the payoff line first, then shift it downward by the premium for the toy profit line."
+        },
+        {
+          "id": "cfa-08-q3",
+          "type": "short_response",
+          "prompt": "A producer hedges its local commodity sale using a futures contract on a related benchmark. Identify three reasons the hedge may not eliminate the producer's risk.",
+          "knowledge_point_ids": [
+            "cfa-08-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Identifies local-versus-benchmark basis risk.",
+              "points": 1
+            },
+            {
+              "criterion": "Identifies timing, quantity or changing sensitivity mismatch.",
+              "points": 1
+            },
+            {
+              "criterion": "Identifies margin/liquidity, counterparty/contract or operational risk.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The local sale price can diverge from the futures benchmark, creating basis risk. The producer may sell a different quantity or on a different date than the hedge assumes. Futures margin calls can also create liquidity stress before the physical sale generates cash, even if the final economic hedge is useful.",
+          "hint": "Consider price identity, timing and the path of cash requirements separately.",
+          "explanation": "A hedge is a controlled substitution of risks; its effectiveness depends on the exposure and instrument relationship.",
+          "remediation": "Draw a table of underlying cash flows, hedge cash flows and collateral needs by date."
+        }
+      ],
+      "mentor_prompt": "Explain one replication argument aloud, then draw payoff and profit diagrams. Finish with a residual-risk register for a practical hedge.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-09",
+      "order": 9,
+      "title": "Alternative investments: cash timing, fees and illiquidity",
+      "stage": "application",
+      "prerequisites": [
+        "cfa-05"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Distinguish a wealth multiple from a time-sensitive return.",
+        "Compute a fee waterfall only after stating its contract conventions.",
+        "Explain why smooth reported marks can conceal economic risk."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-09-kp1",
+          "title": "Cash timing changes what a return measure tells you",
+          "explanation": "A multiple compares money received with money invested; it ignores how long the investment took. An internal rate of return uses the dates and signs of cash flows, but can be ambiguous for some sign-changing streams and is not a complete account of scale or liquidity. Report cash-flow timing alongside either measure, especially for private assets with calls and distributions.",
+          "formula": "Simple multiple = total distributions / total contributed capital; for one outflow and one terminal receipt, annualized return = (receipt/outflow)^(1/T)−1.",
+          "assumptions": [
+            "The toy measure excludes interim distributions and additional contributions unless explicitly listed.",
+            "Fund and investor-level fees, timing and residual value conventions are stated."
+          ],
+          "common_mistake": "Treating a 1.5× multiple over two years as equivalent to 1.5× over ten years.",
+          "check_yourself": "Can the same wealth multiple correspond to very different annualized growth rates?"
+        },
+        {
+          "id": "cfa-09-kp2",
+          "title": "Fees require a precise waterfall",
+          "explanation": "Management fees, performance fees, hurdles and high-water marks are contract definitions, not interchangeable percentages. Identify each calculation base and its order. Compute the investor's residual cash flow step by step; an attractive gross return may be materially reduced by fees. Real arrangements can include catch-ups, clawbacks and different timing that a toy waterfall does not capture.",
+          "formula": "Illustrative sequential waterfall: investor ending wealth = gross ending wealth − management fee − performance fee on the explicitly specified profit base.",
+          "assumptions": [
+            "The question states the management-fee base and performance-fee ordering.",
+            "No unstated hurdle, high-water mark, catch-up, tax or financing adjustment is added."
+          ],
+          "common_mistake": "Applying all fees to the same base without reading the stated contract.",
+          "check_yourself": "Which exact dollar amount is multiplied by each fee percentage?"
+        },
+        {
+          "id": "cfa-09-kp3",
+          "title": "A stale mark is not a quiet market",
+          "explanation": "Some private or illiquid assets are valued less frequently or with appraisal models. Smoothed reported returns can lower measured volatility and contemporaneous correlation without making the economic exposure safer. Investigate valuation policy, liquidity terms, leverage, leverage covenants and the ability to exit under stress. Compare benchmarks and risks using compatible timing and cash-flow conventions.",
+          "formula": "Observed mark_t may lag economic value_t; a low standard deviation of marks need not imply a low standard deviation of economic value.",
+          "assumptions": [
+            "Valuation frequency, method and transaction evidence are disclosed.",
+            "Illiquidity and leverage can interact with an investor's cash needs."
+          ],
+          "common_mistake": "Interpreting a flat series of quarterly appraisals as evidence of no downside risk.",
+          "check_yourself": "What evidence would reveal risk that the reported return series misses?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A toy fund starts with $100 and ends the year at $112 before fees. It charges a $2 management fee, then a 20% performance fee on the remaining profit over the original $100. There is no hurdle, high-water mark, tax or other adjustment in this toy contract.",
+        "steps": [
+          "Gross profit is 112−100 = $12.",
+          "After the $2 management fee, wealth is $110 and the stated performance-fee profit base is $10.",
+          "Performance fee = 20% × 10 = $2.",
+          "Investor ending wealth = $108, so the net one-year return is 8%."
+        ],
+        "answer": "$108 investor ending wealth and 8% net return under this specific toy waterfall.",
+        "interpretation": "Changing the fee base or order changes the answer; the result cannot be generalized to every fund contract."
+      },
+      "questions": [
+        {
+          "id": "cfa-09-q1",
+          "type": "numeric",
+          "prompt": "A private investment has one $100 outflow today and one $121 receipt exactly two years later. No other cash flows occur. What is its annualized compound return in percent?",
+          "knowledge_point_ids": [
+            "cfa-09-kp1"
+          ],
+          "answer": 10,
+          "absolute_tolerance": 0.001,
+          "unit": "percent per year",
+          "hint": "Take the square root of the terminal wealth multiple.",
+          "explanation": "(121/100)^(1/2)−1 = 0.10, or 10% per year. The two-year total return is 21%.",
+          "remediation": "State the holding period beside every return or multiple you report."
+        },
+        {
+          "id": "cfa-09-q2",
+          "type": "multiple_choice",
+          "prompt": "Why can two funds with the same gross return deliver different investor net returns?",
+          "knowledge_point_ids": [
+            "cfa-09-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Net return never depends on fees."
+            },
+            {
+              "id": "b",
+              "text": "Fee bases, payment timing and waterfall terms can differ."
+            },
+            {
+              "id": "c",
+              "text": "A higher gross return always compensates for any fee structure."
+            },
+            {
+              "id": "d",
+              "text": "A performance fee always uses beginning capital as its base."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Ask which amounts the fees are calculated on and when they are paid.",
+          "explanation": "The contract's calculation bases and timing govern the investor cash flows; headline fee percentages are insufficient.",
+          "remediation": "Reconcile one dollar waterfall from beginning wealth to the investor's ending wealth."
+        },
+        {
+          "id": "cfa-09-q3",
+          "type": "short_response",
+          "prompt": "A private asset index reports very low quarterly volatility because valuations change infrequently. What would you ask for before comparing it with a liquid daily-priced equity index?",
+          "knowledge_point_ids": [
+            "cfa-09-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Requests valuation frequency/method or evidence about stale/appraised marks.",
+              "points": 1
+            },
+            {
+              "criterion": "Flags liquidity and comparable horizon/measurement conventions.",
+              "points": 1
+            },
+            {
+              "criterion": "Requests leverage, stress losses, cash-flow or other economic-risk information.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would ask how often marks are updated and how valuations are linked to observable transactions, because stale marks can smooth measured returns. I would compare compatible horizons and investigate redemption limits and the cost of exiting under stress. I would also review leverage, underlying cash flows and stress scenarios rather than treating low reported volatility as sufficient evidence of low risk.",
+          "hint": "Distinguish economic uncertainty from how frequently it becomes visible in reported marks.",
+          "explanation": "Measurement conventions can materially change risk statistics without changing the underlying asset economics.",
+          "remediation": "Annotate the return series with valuation dates and build a separate liquidity/stress checklist."
+        }
+      ],
+      "mentor_prompt": "Compare two hypothetical investments using dated investor cash flows, fees, valuation practices and liquidity obligations, not a single return ranking.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-10",
+      "order": 10,
+      "title": "Portfolio construction: objectives before optimization",
+      "stage": "integration",
+      "prerequisites": [
+        "cfa-07",
+        "stats-03"
+      ],
+      "estimated_minutes": 65,
+      "objectives": [
+        "Calculate two-asset portfolio risk using covariance.",
+        "Translate an investor objective into constraints before solving an optimization.",
+        "Explain why optimized weights can be unstable and require stress testing."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-10-kp1",
+          "title": "Covariance determines how risks combine",
+          "explanation": "A portfolio return is a weighted combination of asset returns, but its variance includes cross-products. Low correlation can reduce risk relative to holding perfectly positively correlated assets, yet diversification does not remove all systematic or tail risk. Correlations estimated in one sample may change in stress, and a covariance matrix must be valid for the chosen assets and horizon.",
+          "formula": "Var(R_p) = w_A²σ_A² + w_B²σ_B² + 2w_Aw_Bρσ_Aσ_B; E[R_p]=w_AE[R_A]+w_BE[R_B].",
+          "assumptions": [
+            "Weights sum to one in the unlevered two-asset example.",
+            "Return horizon and covariance estimates are consistent; volatility is the square root of variance."
+          ],
+          "common_mistake": "Averaging volatilities and ignoring covariance, or confusing variance units with return units.",
+          "check_yourself": "What happens to the cross-term when correlation is zero?"
+        },
+        {
+          "id": "cfa-10-kp2",
+          "title": "The investor's decision defines the optimization",
+          "explanation": "Write the goal, horizon, liabilities, liquidity needs and admissible risks before selecting an objective function. Budget, leverage, concentration, turnover and transaction-cost constraints change the feasible portfolios. Maximizing a mathematical score without a suitable decision context can produce an unusable answer, even if the solver is correct.",
+          "formula": "Example framework: choose w to balance estimated return and risk subject to budget, concentration, liquidity and trading constraints.",
+          "assumptions": [
+            "The objective and risk metric fit the investor problem rather than a convenient software default.",
+            "All estimated inputs and constraints are documented and consistently scaled."
+          ],
+          "common_mistake": "Calling the unconstrained optimizer's weights an investment policy.",
+          "check_yourself": "Which real-world constraint would make the mathematical optimum infeasible?"
+        },
+        {
+          "id": "cfa-10-kp3",
+          "title": "Optimization amplifies estimation errors",
+          "explanation": "Expected returns and covariances are estimates. An optimizer may concentrate on assets whose input errors happen to look favorable. Compare a constrained solution with simple baselines, perturb inputs and inspect turnover and stress performance. Shrinkage, robust assumptions and limits can improve stability, but their settings are themselves modelling decisions to validate.",
+          "formula": "Stability check: recompute w*(inputs + plausible perturbation) and compare exposures, costs and outcomes with w*(inputs).",
+          "assumptions": [
+            "Perturbations reflect plausible uncertainty rather than arbitrary desired outcomes.",
+            "Validation uses data and scenarios not repeatedly exploited to tune the final choice."
+          ],
+          "common_mistake": "Reporting more decimal places in optimal weights as evidence of greater confidence.",
+          "check_yourself": "Would small input changes require economically implausible trading?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A portfolio holds 60% in asset A with 20% annual volatility and 40% in B with 10% volatility. Their correlation is 0.25. Assume the covariance estimates refer to the same annual horizon.",
+        "steps": [
+          "A variance term = 0.6² × 0.2² = 0.0144.",
+          "B variance term = 0.4² × 0.1² = 0.0016.",
+          "Cross-term = 2 × 0.6 × 0.4 × 0.25 × 0.2 × 0.1 = 0.0024.",
+          "Portfolio variance = 0.0184; volatility = sqrt(0.0184) = 0.1356466, approximately 13.56%."
+        ],
+        "answer": "Portfolio annual volatility is approximately 13.56% under the specified covariance model.",
+        "interpretation": "The result is below the 16% weighted average volatility, but it is still an estimate and not a bound on losses."
+      },
+      "questions": [
+        {
+          "id": "cfa-10-q1",
+          "type": "numeric",
+          "prompt": "Two assets each have 10% volatility and zero correlation. A portfolio holds 50% in each. What is the portfolio volatility in percent?",
+          "knowledge_point_ids": [
+            "cfa-10-kp1"
+          ],
+          "answer": 7.071067811865476,
+          "absolute_tolerance": 0.001,
+          "unit": "percent",
+          "hint": "Compute variance terms, then take the square root.",
+          "explanation": "Variance = 0.25×0.01 + 0.25×0.01 = 0.005. Volatility = sqrt(0.005) = 7.07107%.",
+          "remediation": "Check that your final result has volatility units and includes the square-root step."
+        },
+        {
+          "id": "cfa-10-q2",
+          "type": "multiple_choice",
+          "prompt": "A portfolio must meet a known cash payment next month. Which constraint most directly belongs in the portfolio design?",
+          "knowledge_point_ids": [
+            "cfa-10-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Maximize historical return regardless of tradability."
+            },
+            {
+              "id": "b",
+              "text": "Require adequate accessible liquidity for the dated obligation."
+            },
+            {
+              "id": "c",
+              "text": "Use the maximum number of decimal places in asset weights."
+            },
+            {
+              "id": "d",
+              "text": "Assume all assets can be sold immediately at reported marks."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Start with the liability's amount and date.",
+          "explanation": "A dated cash need creates a liquidity constraint. A model cannot assume away the obligation or the cost and timing of liquidation.",
+          "remediation": "Write a cash-needs calendar before choosing the optimizer's objective."
+        },
+        {
+          "id": "cfa-10-q3",
+          "type": "short_response",
+          "prompt": "An optimizer changes from almost entirely asset A to almost entirely B after a tiny expected-return revision. What should the mentor ask you to investigate before approving the portfolio?",
+          "knowledge_point_ids": [
+            "cfa-10-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Recognizes sensitivity to estimation error rather than treating the switch as certainty.",
+              "points": 1
+            },
+            {
+              "criterion": "Tests constraints, perturbations or regularization/robust alternatives.",
+              "points": 1
+            },
+            {
+              "criterion": "Compares simple baselines and turnover/cost or out-of-sample effects.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The switch indicates an unstable solution that may be exploiting noisy inputs. I would examine the estimated-return uncertainty, perturb the inputs and compare concentration limits or a justified regularized approach. I would evaluate a simple baseline, trading costs and untouched performance before claiming that either concentrated solution is preferable.",
+          "hint": "A numerically valid optimum can be economically fragile.",
+          "explanation": "Sensitivity analysis tells you whether the conclusion is carried by evidence or by a small and uncertain input difference.",
+          "remediation": "Produce a weight-versus-input plot and a table comparing turnover and cost with an equal-weight baseline."
+        }
+      ],
+      "mentor_prompt": "Write a short investment-policy specification for a hypothetical research portfolio, then defend a constrained model against an equal-weight baseline.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum"
+      ]
+    },
+    {
+      "id": "cfa-11",
+      "order": 11,
+      "title": "Financial data science: validation, leakage and AI review",
+      "stage": "integration",
+      "prerequisites": [
+        "cfa-01",
+        "stats-08",
+        "stats-12"
+      ],
+      "estimated_minutes": 65,
+      "objectives": [
+        "Evaluate a classifier with metrics tied to a decision.",
+        "Design a chronological evaluation that respects when inputs became available.",
+        "Use generative tools with evidence, confidentiality and human review controls."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-11-kp1",
+          "title": "A prediction metric must answer the right question",
+          "explanation": "Classification accuracy can be misleading when the important event is rare. Precision asks how many flagged cases were true positives; recall asks how many true cases were found. Neither metric alone captures economic costs or calibration. Select thresholds and metrics using a declared decision cost and validation procedure, not the most attractive test-set score.",
+          "formula": "Precision = TP/(TP+FP); recall = TP/(TP+FN), when the relevant denominators are nonzero.",
+          "assumptions": [
+            "The positive class and prediction threshold are defined.",
+            "Metric comparisons use compatible samples; costs of misses and false alarms are considered separately."
+          ],
+          "common_mistake": "Calling a 99%-accurate model useful when 99% of observations belong to the negative class.",
+          "check_yourself": "Which is more costly in your problem: a false alarm or a missed event?"
+        },
+        {
+          "id": "cfa-11-kp2",
+          "title": "Availability time is part of every feature",
+          "explanation": "A feature may describe a historical period but be published or revised much later. At each simulated decision date, permit only information actually available then. Fit preprocessing on training data, keep a distinct tuning process and protect the final holdout. Purging or embargo may be necessary for overlapping labels, but no split automatically cures all dependence or repeated experimentation.",
+          "formula": "Admissible feature at decision t requires availability_time(feature) ≤ t; train transformations using the training slice only.",
+          "assumptions": [
+            "Publication lags, revisions, universe membership and label horizons are recorded.",
+            "Evaluation design respects temporal dependence and the intended deployment schedule."
+          ],
+          "common_mistake": "Using a year-end fundamental value before its release date, or standardizing the whole dataset before splitting.",
+          "check_yourself": "Could you have produced this exact feature on the historical decision date?"
+        },
+        {
+          "id": "cfa-11-kp3",
+          "title": "An AI assistant is a proposal generator",
+          "explanation": "Use a language model to suggest code, explanations or candidate sources, then verify the result with authoritative data, executable checks and human judgement. Generated citations may be wrong; fluent explanations can conceal numerical or causal errors. Keep restricted data out of unauthorized systems, record substantive assistance and preserve the final accountable reviewer.",
+          "formula": "Review chain: generated proposal → source verification → numerical/code checks → uncertainty assessment → accountable approval.",
+          "assumptions": [
+            "Tool access and data handling conform to the installation's confidentiality rules.",
+            "A model-generated answer is not treated as evidence merely because it is confident or well written."
+          ],
+          "common_mistake": "Accepting a fabricated citation or untested notebook because the narrative sounds expert.",
+          "check_yourself": "What independent check would detect a plausible but false generated answer?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic risk classifier flags 30 cases. Of those, 18 are true events. There are 24 true events in the evaluation sample. Calculate precision and recall, then identify what these numbers omit.",
+        "steps": [
+          "True positives TP = 18; false positives FP = 30−18 = 12.",
+          "False negatives FN = 24−18 = 6.",
+          "Precision = 18/30 = 60%; recall = 18/24 = 75%.",
+          "The two metrics omit event costs, probability calibration, uncertainty and whether the evaluation used a valid information timeline."
+        ],
+        "answer": "60% precision and 75% recall.",
+        "interpretation": "A higher number on one metric does not by itself establish investment value or reliable deployment performance."
+      },
+      "questions": [
+        {
+          "id": "cfa-11-q1",
+          "type": "numeric",
+          "prompt": "A model makes 20 positive predictions, of which 15 are true positives. What is precision in percent?",
+          "knowledge_point_ids": [
+            "cfa-11-kp1"
+          ],
+          "answer": 75,
+          "absolute_tolerance": 0.001,
+          "unit": "percent",
+          "hint": "Precision uses all positive predictions as the denominator.",
+          "explanation": "Precision = 15/20 × 100 = 75%. Recall would require the total number of actual positives, which was not supplied.",
+          "remediation": "Draw a confusion matrix and label each metric's denominator."
+        },
+        {
+          "id": "cfa-11-q2",
+          "type": "multiple_choice",
+          "prompt": "Which workflow most clearly leaks information into a historical evaluation?",
+          "knowledge_point_ids": [
+            "cfa-11-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Fitting a scaler only on the training period."
+            },
+            {
+              "id": "b",
+              "text": "Recording the release date of each fundamental variable."
+            },
+            {
+              "id": "c",
+              "text": "Selecting features using the full sample, including the final holdout, before reporting holdout performance."
+            },
+            {
+              "id": "d",
+              "text": "Freezing the model before a future test period."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "The holdout must not influence decisions that define the tested model.",
+          "explanation": "Feature selection using the holdout contaminates it even if the final fit is later restricted to training rows.",
+          "remediation": "List every modelling choice and the exact dataset that informed it."
+        },
+        {
+          "id": "cfa-11-q3",
+          "type": "short_response",
+          "prompt": "An AI tool supplies a polished valuation notebook and three citations. Describe the review you would require before placing its result in a mentor report.",
+          "knowledge_point_ids": [
+            "cfa-11-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Verifies source existence and whether it supports the specific claims.",
+              "points": 1
+            },
+            {
+              "criterion": "Tests code, units and numerical outputs against independent checks.",
+              "points": 1
+            },
+            {
+              "criterion": "Addresses confidentiality, limitations and an accountable human reviewer.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would open the cited primary sources and check that they actually support the claims, then run the notebook on controlled examples and independently verify units and key calculations. I would review data permissions and ensure no restricted inputs went to an unauthorized service. The report would identify the assistance, remaining limitations and the person responsible for approving the final analysis.",
+          "hint": "Evaluate the evidence and computation separately from the quality of the prose.",
+          "explanation": "Generation is useful for proposing work, but validation and accountability remain necessary.",
+          "remediation": "Construct a review log with one row per claim, its verified source, its computational check and its reviewer."
+        }
+      ],
+      "mentor_prompt": "Submit a model card for a small classifier: decision purpose, data timing, baseline, metrics, failure cases, confidentiality and monitoring. Include one AI-generated suggestion you rejected and why.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-2027-update",
+        "cfa-cbok",
+        "cfa-candidate"
+      ]
+    },
+    {
+      "id": "cfa-12",
+      "order": 12,
+      "title": "Mentor capstone: defend an investable research process",
+      "stage": "capstone",
+      "prerequisites": [
+        "cfa-06",
+        "cfa-08",
+        "cfa-10",
+        "cfa-11"
+      ],
+      "estimated_minutes": 90,
+      "objectives": [
+        "Reconcile gross, net and benchmark-relative outcomes under a stated convention.",
+        "Distinguish exposure-driven returns from evidence of skill.",
+        "Deliver a reproducible research memo with limits, validation and a follow-up plan."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cfa-12-kp1",
+          "title": "Performance measurement follows the decision contract",
+          "explanation": "Define the strategy's capital, timing, flows, costs and benchmark before measuring success. Reconcile gross and net results using actual cash-flow conventions. A simple active return is a difference between comparable returns; it is not automatically risk-adjusted alpha. Report absolute loss and benchmark-relative performance together, because outperforming a falling benchmark can still lose money.",
+          "formula": "Toy same-period active return = strategy net return − benchmark return; the returns must use compatible units, dates and cost conventions.",
+          "assumptions": [
+            "No external flows occur in the capstone toy period.",
+            "Costs are explicitly expressed as fractions of beginning capital; other conventions need a cash-flow calculation."
+          ],
+          "common_mistake": "Calling every positive return difference alpha or mixing gross strategy performance with a net benchmark.",
+          "check_yourself": "Can a strategy have positive active return and negative absolute return at the same time?"
+        },
+        {
+          "id": "cfa-12-kp2",
+          "title": "A benchmark is a testable economic comparison",
+          "explanation": "Choose a comparison that reflects the strategy's opportunity set, exposures and implementation constraints. A strategy can outperform a broad index because it carries more market, duration, credit or liquidity risk. Factor regressions and attribution can help explain exposures, but estimates are uncertain and depend on the chosen model. Include a simple implementable baseline and inspect performance in adverse regimes.",
+          "formula": "Illustrative attribution: strategy return = modelled exposure contributions + residual; a residual is model-dependent, not automatic proof of skill.",
+          "assumptions": [
+            "Benchmark choice is declared before final evaluation and is economically relevant.",
+            "Risk and attribution estimates use a suitable horizon and uncertainty assessment."
+          ],
+          "common_mistake": "Selecting whichever benchmark makes the finished backtest look best.",
+          "check_yourself": "What result would distinguish a new signal from merely holding more of a known risk exposure?"
+        },
+        {
+          "id": "cfa-12-kp3",
+          "title": "A capstone needs a decision and a falsification plan",
+          "explanation": "A mentor-ready report links a precise question to data provenance, an executable method, a baseline, results and limitations. Present the strongest alternative explanation and a test that could overturn the conclusion. End with a bounded decision: reject, revise, gather evidence or run a controlled next experiment. Describe monitoring and stop conditions rather than promising a successful trading strategy.",
+          "formula": "Research handoff = question + dated data + reproducible method + baseline + costs/risk + uncertainty + disconfirming test + next decision.",
+          "assumptions": [
+            "The exercise uses synthetic or appropriately authorized data and states which results are exploratory.",
+            "No real capital decision is inferred from passing an educational rubric."
+          ],
+          "common_mistake": "Delivering only a high Sharpe ratio and a polished plot without reproducibility or a failure criterion.",
+          "check_yourself": "What specific future evidence would cause you to stop or redesign the experiment?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic strategy earns 8% gross in a no-flow year. Trading costs are 0.8% and management costs 0.2%, each measured against beginning capital and charged at period end. A comparable benchmark earns 6% under the stated net convention. Explain the result without claiming skill.",
+        "steps": [
+          "Strategy net return = 8−0.8−0.2 = 7% under the specified toy convention.",
+          "Same-period active return = 7−6 = 1 percentage point.",
+          "This arithmetic says nothing by itself about sampling uncertainty, hidden exposures or data selection.",
+          "The handoff should include the full experiment log, relevant risk comparison, costs, unseen evaluation and a criterion for reconsidering the result."
+        ],
+        "answer": "7% net strategy return and 1 percentage point of active return; skill has not been established.",
+        "interpretation": "The capstone's success criterion is a transparent and defensible process, not a guaranteed positive return."
+      },
+      "questions": [
+        {
+          "id": "cfa-12-q1",
+          "type": "numeric",
+          "prompt": "A synthetic no-flow strategy returns 9% gross. Costs equal 1.2% of beginning capital and are charged at period end. A comparable benchmark returns 6%. What is the strategy's active return after costs, in percentage points?",
+          "knowledge_point_ids": [
+            "cfa-12-kp1"
+          ],
+          "answer": 1.8,
+          "absolute_tolerance": 0.001,
+          "unit": "percentage points",
+          "hint": "Calculate the strategy's net return before subtracting the benchmark.",
+          "explanation": "Net return = 9−1.2 = 7.8%; active return = 7.8−6 = 1.8 percentage points.",
+          "remediation": "Create a reconciliation table from gross strategy return to net return to active return."
+        },
+        {
+          "id": "cfa-12-q2",
+          "type": "multiple_choice",
+          "prompt": "A strategy beats a broad index during a period of rising markets but has twice the estimated market exposure. Which conclusion is most defensible?",
+          "knowledge_point_ids": [
+            "cfa-12-kp2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Skill has been proven by the positive return difference."
+            },
+            {
+              "id": "b",
+              "text": "The exposure difference is a plausible explanation that should be evaluated with an appropriate benchmark and uncertainty analysis."
+            },
+            {
+              "id": "c",
+              "text": "The strategy must fail in every future period."
+            },
+            {
+              "id": "d",
+              "text": "Market exposure can be ignored if the return chart is smooth."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Ask whether the comparison holds risk exposures sufficiently comparable.",
+          "explanation": "Different exposure can explain a return difference. A suitable analysis may still find useful residual information, but it must be tested rather than assumed.",
+          "remediation": "Compare the strategy with a simple exposure-matched baseline and examine adverse periods."
+        },
+        {
+          "id": "cfa-12-q3",
+          "type": "short_response",
+          "prompt": "Prepare a mentor handoff for a proposed quant signal in 150–250 words. State the question, data timing, method and baseline; then name a major failure mode, a disconfirming test and the next bounded decision. No investment recommendation is required.",
+          "knowledge_point_ids": [
+            "cfa-12-kp3"
+          ],
+          "rubric": [
+            {
+              "criterion": "States a precise question and a dated, authorized data source.",
+              "points": 1
+            },
+            {
+              "criterion": "Defines a reproducible method and economically relevant baseline.",
+              "points": 1
+            },
+            {
+              "criterion": "Accounts for costs, exposure and uncertainty.",
+              "points": 1
+            },
+            {
+              "criterion": "Names a serious failure mode and a test that could overturn the finding.",
+              "points": 1
+            },
+            {
+              "criterion": "Ends with a bounded next action and accountable review.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I propose testing whether a predeclared signal improves a simple baseline after realistic costs at a stated horizon. The dataset will retain observation and release dates, universe membership and an immutable extraction version; all features will respect historical availability. I will freeze the transformation and evaluation design, compare against an implementable exposure-aware baseline, and report uncertainty, turnover and adverse-period outcomes. A major failure mode is that a revised input or overlapping label leaks future information. I will audit the information timeline and rerun on a genuinely untouched later period with the rule unchanged. If the finding disappears after timing corrections or realistic costs, I will reject or redesign it rather than tune on the failed holdout. The next action is an independently reviewed replication using authorized data, not a real-capital allocation. All preprocessing will be learned within the training window, and tuning decisions will be logged before the holdout is opened. The mentor will receive the data dictionary, executable notebook and a clear reproduction checklist.",
+          "hint": "Write for a mentor who must reproduce the work and decide what evidence to collect next.",
+          "explanation": "The response is assessed by a human rubric. A coherent handoff is evidence of reasoning, not a credential or proof of profitable deployment.",
+          "remediation": "Use a research checklist and revise any sentence that promises more than the evidence supports."
+        }
+      ],
+      "mentor_prompt": "Hold a 20-minute mock investment-research committee. Present for five minutes, answer challenges for ten, and use five to revise the conclusion and specify the next evidence-gathering step.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cfa-cbok",
+        "cfa-curriculum",
+        "cfa-2027-update",
+        "cfa-candidate"
+      ]
+    }
+  ]
+}

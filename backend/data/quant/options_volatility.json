@@ -1,0 +1,2206 @@
+{
+  "id": "options-volatility",
+  "version": "1.0.0",
+  "title": "Options pricing, Greeks and volatility surfaces: a Socratic quant pathway",
+  "scope": "Original educational material for a learner who can work with algebra, probability, derivatives and basic portfolio accounting. Eight connected subskills use synthetic data and explicit conventions. The questions build conceptual and computational understanding; written reasoning needs human rubric review. Completion is not accreditation, a trading recommendation, a profitability claim or a substitute for instrument specifications. Coverage includes European vanilla pricing, local sensitivities, discrete hedge P&L, static surface checks and model-use decisions; full numerical calibration, exotic derivatives and market execution are further study.",
+  "source_references": [
+    {
+      "id": "occ-parity",
+      "title": "Options Industry Council: put/call parity",
+      "url": "https://www.optionseducation.org/videolibrary/put-call-parity"
+    },
+    {
+      "id": "cme-greeks",
+      "title": "CME Group: Option Greeks course",
+      "url": "https://www.cmegroup.com/education/courses/option-greeks"
+    },
+    {
+      "id": "mit-pricing",
+      "title": "MIT OpenCourseWare: Risk Neutral Valuation and Black–Scholes Equation",
+      "url": "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/resources/mit18_642_f24_lec21_pdf/"
+    },
+    {
+      "id": "svi-paper",
+      "title": "Gatheral and Jacquier: Arbitrage-free SVI volatility surfaces",
+      "url": "https://arxiv.org/abs/1204.0646"
+    },
+    {
+      "id": "occ-risks",
+      "title": "OCC: Characteristics and Risks of Standardized Options",
+      "url": "https://www.theocc.com/company-information/documents-and-archives/options-disclosure-document"
+    },
+    {
+      "id": "derman-dynamics",
+      "title": "Emanuel Derman: Regimes of Volatility (1999)",
+      "url": "https://emanuelderman.com/wp-content/uploads/1999/03/risk-regimes_of_volatility.pdf"
+    },
+    {
+      "id": "sepp-hedging",
+      "title": "Artur Sepp: Practical and Theoretical Aspects of Volatility Modelling and Trading, ETH seminar (2016)",
+      "url": "https://ethz.ch/content/dam/ethz/special-interest/math/imsf-dam/documents/ETH%20Practitioner%20Seminar%20in%20Financial%20and%20Insurance%20Mathematics/Artur_Sepp___Volatility.pdf"
+    }
+  ],
+  "diagnostic_question_ids": [
+    "ov-01-q1",
+    "ov-02-q1",
+    "ov-04-q1",
+    "ov-06-q1"
+  ],
+  "skills": [
+    {
+      "id": "ov-01",
+      "order": 1,
+      "title": "Separate payoff, value and financed profit",
+      "description": "Read the contract, date every cash flow, and use forward replication and European parity before interpreting a quoted premium.",
+      "prerequisites": [],
+      "concepts": [
+        {
+          "title": "A payoff is not a profit",
+          "explanation": "A payoff is the contractual cash flow at exercise or expiry. A value is the amount paid or received today for future rights and obligations. A profit calculation must include the initial premium, its funding or opportunity cost, transaction costs and the position size. One option-price unit and one exchange contract need not be the same amount of money. A profitable-looking expiry payoff can coexist with a loss after the premium.",
+          "formula": "Call payoff=max(S_T−K,0); put payoff=max(K−S_T,0); financed long-option profit at T=payoff−premium×funding growth factor.",
+          "assumptions": [
+            "All cash flows are compared at the same date.",
+            "The payoff convention, settlement, exercise style and multiplier are stated.",
+            "The simple example omits taxes, execution costs and intermediate cash flows."
+          ],
+          "common_mistake": "Calling a positive payoff a profit or subtracting a time-zero premium from an expiry cash flow without stating the financing convention."
+        },
+        {
+          "title": "Forward carry is a replication statement",
+          "explanation": "For an asset with a known continuous proportional yield q and deterministic funding rate r, a frictionless carry argument produces a forward delivery price. The initial forward contract can have zero value even though its delivery price is nonzero. Later, the value of an existing long forward with delivery price K differs from the current fair delivery price F. Carry is not a forecast of the physical expected spot price.",
+          "formula": "F_0,T=S_0 exp((r−q)T); V_forward=D(0,T)(F_0,T−K), where D=exp(−rT).",
+          "assumptions": [
+            "Spot can be acquired and financed under the stated idealized conventions.",
+            "Yield, funding, timing and currency are consistent.",
+            "Borrow constraints, transaction costs and instrument-specific adjustments are absent in this identity."
+          ],
+          "common_mistake": "Treating the forward price as an expected return forecast or confusing a delivery price with a contract’s present value."
+        },
+        {
+          "title": "Put–call parity compares identical terminal claims",
+          "explanation": "A long European call and short European put with the same K and T have payoff S_T−K in every state. They therefore reproduce a long forward commitment at K. Matching state-by-state payoffs establishes the identity; an opinion about future direction is unnecessary. A market comparison must use consistent bid/ask sides and account for dividends, borrow and settlement.",
+          "formula": "C−P=S_0 exp(−qT)−K exp(−rT)=D(0,T)(F_0,T−K).",
+          "assumptions": [
+            "Call and put are European, with the same underlying, strike, expiry and settlement.",
+            "The yield convention and discount factor match the instruments.",
+            "The frictionless identity is not an automatic executable trade at midpoint quotes."
+          ],
+          "common_mistake": "Applying European equality unchanged to American options, mismatched expiries or inconsistent forwards."
+        }
+      ],
+      "worked_example": {
+        "prompt": "Use one-year European options with S0=100, K=105, no income and effective one-year funding growth R=1.05. The call costs 8. Find the parity-consistent put, then compute the financed profit of one long call if ST=112.",
+        "steps": [
+          "The forward delivery price is 100×1.05=105.",
+          "The discounted strike is 105/1.05=100, so C−P=0 and P=8.",
+          "At expiry the call pays max(112−105,0)=7.",
+          "The funded premium is 8×1.05=8.4 at expiry.",
+          "The long call’s financed profit is 7−8.4=−1.4, before other costs."
+        ],
+        "answer": "Put value 8; call payoff 7; financed call profit −1.4 per option-price unit.",
+        "interpretation": "The same state can produce a positive option payoff and a negative funded profit. Parity and the payoff arithmetic answer different questions."
+      },
+      "question_ids": [
+        "ov-01-q1",
+        "ov-01-q2",
+        "ov-01-q3",
+        "ov-01-q4",
+        "ov-01-q5",
+        "ov-01-q6",
+        "ov-01-q7"
+      ],
+      "source_ids": [
+        "occ-parity",
+        "mit-pricing",
+        "occ-risks"
+      ]
+    },
+    {
+      "id": "ov-02",
+      "order": 2,
+      "title": "Derive a price from replication, then inspect the model",
+      "description": "Connect a two-state hedge to risk-neutral valuation, Black–Scholes assumptions, price bounds and the limits of implied-volatility inversion.",
+      "prerequisites": [
+        "ov-01"
+      ],
+      "concepts": [
+        {
+          "title": "Risk-neutral weights come from no-arbitrage replication",
+          "explanation": "In a two-state, one-period model, solve for shares and cash that reproduce both option payoffs. The resulting probability-like weight p_Q is determined by the traded asset returns and risk-free growth, not by the analyst’s forecast of how often the up state occurs. Strict d<R<u gives weights between zero and one in the ordinary nondegenerate model.",
+          "formula": "p_Q=(R−d)/(u−d); V0=(p_Q V_u+(1−p_Q)V_d)/R; Delta=(V_u−V_d)/(S0(u−d)).",
+          "assumptions": [
+            "The stock and cash account can be traded frictionlessly.",
+            "There are exactly two modeled terminal states and a single period.",
+            "R, u and d are gross growth factors over the same period; d<R<u."
+          ],
+          "common_mistake": "Replacing p_Q with a subjective up probability while keeping the replication claim."
+        },
+        {
+          "title": "Black–Scholes is a conditional pricing model",
+          "explanation": "For European vanilla options under geometric Brownian motion with constant volatility, deterministic rates and proportional yield, no-arbitrage replication produces a closed-form value. Continuous self-financing hedging, frictionless trading and the diffusion model are substantive assumptions. The pricing drift r−q does not assert that actual expected returns equal r−q.",
+          "formula": "C=S exp(−qT)N(d1)−K exp(−rT)N(d2); d1=[ln(S/K)+(r−q+σ²/2)T]/(σ√T); d2=d1−σ√T.",
+          "assumptions": [
+            "S>0, K>0, T>0 and σ>0 for the displayed regular formula.",
+            "European exercise; constant σ and deterministic continuously compounded r and q.",
+            "No jumps, transaction costs or trading constraints in the model."
+          ],
+          "common_mistake": "Treating a model price as a guaranteed market price or treating its risk-neutral drift as a physical forecast."
+        },
+        {
+          "title": "Bounds and implied volatility are distinct checks",
+          "explanation": "Before solving for implied volatility, verify instrument conventions and model-free European price bounds under the stated carry. A quote within strict bounds usually has a unique positive Black–Scholes implied volatility, but a near-zero vega makes that inferred number sensitive to tiny price errors. Prices at limiting bounds can correspond to limiting volatility rather than an ordinary finite root.",
+          "formula": "max(0,S exp(−qT)−K exp(−rT)) ≤ C ≤ S exp(−qT); IV solves C_BS(σ)=observed C.",
+          "assumptions": [
+            "Bounds use the stated frictionless European setting and consistent carry.",
+            "The numerical root uses the same units, dates and settlement conventions.",
+            "Bid/ask uncertainty and rounding are material near low-vega regions."
+          ],
+          "common_mistake": "Returning an arbitrary volatility when the price is outside bounds or assuming a precise-looking IV is well identified."
+        },
+        {
+          "title": "Delta and exercise probability answer different questions",
+          "explanation": "In this model a cash-or-nothing digital call prices discounted exercise probability under the risk-neutral measure. A vanilla call’s spot delta weights states differently because its payoff varies with the asset. Even the risk-neutral exercise probability is not automatically the physical probability.",
+          "formula": "Q(S_T>K)=N(d2); call spot Delta=exp(−qT)N(d1); digital call value paying 1 if ST>K=exp(−rT)N(d2).",
+          "assumptions": [
+            "European terminal event and the same Black–Scholes diffusion assumptions.",
+            "Probability refers to Q, while delta refers to a price derivative.",
+            "The formulas exclude the singular expiry/zero-volatility boundary cases."
+          ],
+          "common_mistake": "Reading a quoted vanilla delta as an exact real-world probability of finishing in the money."
+        }
+      ],
+      "worked_example": {
+        "prompt": "In a one-period model S0=100, u=1.2, d=0.9 and R=1.05. A call has K=100. Price it by both replication and risk-neutral weighting.",
+        "steps": [
+          "The up payoff is 20 and the down payoff is 0.",
+          "Delta=(20−0)/(120−90)=2/3 share.",
+          "The cash account must have terminal value −60, so its initial value is −60/1.05=−57.142857.",
+          "The initial hedge value is (2/3)×100−57.142857=9.523810.",
+          "p_Q=(1.05−0.9)/(1.2−0.9)=0.5, so the discounted expected payoff is (0.5×20+0.5×0)/1.05=9.523810."
+        ],
+        "answer": "Call value 9.523810; hedge 2/3 share plus an initial cash position of −57.142857.",
+        "interpretation": "Two independent calculations agree because both reproduce the same modeled payoffs. No physical up-probability estimate was needed."
+      },
+      "question_ids": [
+        "ov-02-q1",
+        "ov-02-q2",
+        "ov-02-q3",
+        "ov-02-q4",
+        "ov-02-q5",
+        "ov-02-q6",
+        "ov-02-q7"
+      ],
+      "source_ids": [
+        "mit-pricing",
+        "occ-parity",
+        "occ-risks"
+      ]
+    },
+    {
+      "id": "ov-03",
+      "order": 3,
+      "title": "Turn delta, gamma and theta into dated P&L",
+      "description": "Build a local approximation with consistent position size, spot units and a stated passage-of-time convention.",
+      "prerequisites": [
+        "ov-02"
+      ],
+      "concepts": [
+        {
+          "title": "Delta is a slope; gamma measures how the slope changes",
+          "explanation": "Holding other pricing inputs fixed, spot delta is the first derivative of option value with respect to spot. Gamma is the derivative of delta. A stock hedge cancels a local first-order exposure; it does not remove curvature. For a smooth value function, the quadratic term matters in either direction of a spot move.",
+          "formula": "Δ=∂V/∂S; Γ=∂²V/∂S²; ΔV≈Δ·ΔS+(1/2)Γ(ΔS)².",
+          "assumptions": [
+            "The derivatives use the same spot and option-price units.",
+            "The approximation is local and holds other inputs fixed.",
+            "Position sensitivities include signed quantity and the contractual multiplier."
+          ],
+          "common_mistake": "Omitting the one-half factor, treating gamma as a directional bet, or describing a delta-neutral position as risk-free."
+        },
+        {
+          "title": "Theta requires a clock and a sign convention",
+          "explanation": "Define theta as the change in value as calendar time passes, with expiry fixed. This is the negative derivative with respect to remaining maturity. Annual and daily figures cannot be mixed without a day-count convention. Long vanilla option theta is often negative, but carry and exercise effects make an unconditional sign rule unsafe.",
+          "formula": "Θ=∂V/∂t=−∂V/∂τ; ΔV_time≈Θ_annual Δt_years; Θ_daily=Θ_annual/N under a declared N-day convention.",
+          "assumptions": [
+            "Calendar passage is positive; remaining maturity falls.",
+            "The display states whether N=365, 252, or another convention.",
+            "Spot, volatility, rates and yield are frozen in the quoted partial derivative."
+          ],
+          "common_mistake": "Multiplying annual theta by a number of days or assuming every long option has negative theta in every setting."
+        },
+        {
+          "title": "Greeks describe the current state",
+          "explanation": "For European Black–Scholes calls and puts, gamma is positive before expiry in the regular positive-volatility region. Near an at-the-money expiry the price changes sharply with spot, so a stale delta can be misleading. Exactly at expiry the payoff has a kink; a smooth local approximation is not valid there. Time decay is an economic cost of optionality under model conditions, not a guaranteed income stream for a short position.",
+          "formula": "Γ=exp(−qτ) φ(d1)/(S σ √τ); position Γ=signed contracts×multiplier×single-option Γ.",
+          "assumptions": [
+            "Regular formula: S,K,τ,σ>0.",
+            "The underlying, exercise and valuation model must match the Greek.",
+            "Large moves and expiry boundaries require full repricing."
+          ],
+          "common_mistake": "Extrapolating a current Greek across a large move or using a per-share Greek as the exposure of an entire contract."
+        }
+      ],
+      "worked_example": {
+        "prompt": "One long option-price unit has delta 0.60, gamma 0.04 and theta −0.03 per calendar day. Spot rises by 2 over one day. With other inputs fixed, estimate the option change and the change after shorting 0.60 underlying units.",
+        "steps": [
+          "The first-order spot term is 0.60×2=1.20.",
+          "The curvature term is (1/2)×0.04×2²=0.08.",
+          "One day of theta contributes −0.03.",
+          "The option change is approximately 1.25.",
+          "The initial short-stock hedge contributes −1.20, leaving approximately 0.05."
+        ],
+        "answer": "Option change ≈1.25; initially delta-hedged change ≈0.05 per option-price unit.",
+        "interpretation": "The stock hedge removes the initial slope contribution. Gamma and elapsed time remain, and the approximation omits higher-order effects."
+      },
+      "question_ids": [
+        "ov-03-q1",
+        "ov-03-q2",
+        "ov-03-q3",
+        "ov-03-q4",
+        "ov-03-q5",
+        "ov-03-q6",
+        "ov-03-q7"
+      ],
+      "source_ids": [
+        "cme-greeks",
+        "mit-pricing"
+      ]
+    },
+    {
+      "id": "ov-04",
+      "order": 4,
+      "title": "Measure volatility, rate and cross sensitivities",
+      "description": "Distinguish decimal volatility from percentage points and explain why vega-neutral books retain vanna, volga and curve risk.",
+      "prerequisites": [
+        "ov-03"
+      ],
+      "concepts": [
+        {
+          "title": "Vega uses a volatility coordinate",
+          "explanation": "Vega is the derivative of value with respect to the model volatility input. If sigma is a decimal, a move from 20% to 21% is 0.01. A display quoted per volatility percentage point has already divided the decimal derivative by 100. A 10% relative increase from 20% means 22%, not 30%. For a regular European vanilla in Black–Scholes, long-option vega is positive.",
+          "formula": "ν_decimal=∂V/∂σ; ν_point=0.01ν_decimal; ΔV≈ν_decimal Δσ=ν_point Δσ_points. In Black–Scholes, ν_decimal=S exp(−qτ) φ(d1) √τ.",
+          "assumptions": [
+            "Annualized volatility and remaining maturity use consistent time units.",
+            "The quoted sensitivity identifies its volatility unit.",
+            "Other inputs are frozen in the partial derivative."
+          ],
+          "common_mistake": "Multiplying a per-point vega by a decimal move and losing a factor of 100."
+        },
+        {
+          "title": "Vanna and volga capture changing sensitivities",
+          "explanation": "Vanna measures how delta changes with volatility, equivalently how vega changes with spot when mixed derivatives commute. Volga is the curvature in the volatility direction. A joint spot/volatility move contributes a cross term; a Taylor expansion has no extra one-half on that mixed term after the two symmetric terms combine. Neither vanna nor volga has a universal sign across all options and states.",
+          "formula": "Vanna=∂²V/(∂S∂σ); Volga=∂²V/∂σ²; ΔV≈ΔΔS+νΔσ+(1/2)Γ(ΔS)²+Vanna ΔSΔσ+(1/2)Volga(Δσ)².",
+          "assumptions": [
+            "All volatility derivatives here use decimal sigma.",
+            "The value function is smooth and the perturbations small.",
+            "Inputs and the surface movement convention are held consistently."
+          ],
+          "common_mistake": "Assuming zero net vega eliminates nonlinear volatility risk or adding an incorrect one-half to the cross term."
+        },
+        {
+          "title": "Rho is a declared rate perturbation",
+          "explanation": "A scalar rho describes a specified rate-input bump. A one-percentage-point rate move is 0.01 and one basis point is 0.0001. Real curves contain multiple tenors; changing the discount curve can also change the forward. A Black–Scholes spot-price rho and a discount-only sensitivity holding a forward fixed answer different questions.",
+          "formula": "ρ=∂V/∂r; first-order rate P&L≈ρ_decimal Δr; parallel rho does not identify every tenor exposure.",
+          "assumptions": [
+            "The discount, forward, dividend and funding dependencies are stated.",
+            "Rate changes are expressed in the units used by the derivative.",
+            "Multiple curves or nonparallel moves require separate perturbations."
+          ],
+          "common_mistake": "Calling a rate bump unambiguous without stating which curves and forwards move."
+        }
+      ],
+      "worked_example": {
+        "prompt": "An option-price unit has decimal vega 40, decimal vanna −0.3 and decimal volga 100. Spot changes by +2 and volatility rises from 20% to 23%. Estimate only the vega, vanna and volga contributions.",
+        "steps": [
+          "Convert the volatility change to 0.03.",
+          "Vega contributes 40×0.03=1.20.",
+          "Vanna contributes −0.3×2×0.03=−0.018.",
+          "Volga contributes (1/2)×100×0.03²=0.045.",
+          "Their sum is 1.227. Delta, gamma, theta and rates were deliberately excluded."
+        ],
+        "answer": "The selected volatility-related terms sum to approximately 1.227 currency units.",
+        "interpretation": "A first-order vega estimate alone is 1.20. Cross and curvature terms describe the local difference; full repricing is needed for a large shock."
+      },
+      "question_ids": [
+        "ov-04-q1",
+        "ov-04-q2",
+        "ov-04-q3",
+        "ov-04-q4",
+        "ov-04-q5",
+        "ov-04-q6",
+        "ov-04-q7"
+      ],
+      "source_ids": [
+        "cme-greeks",
+        "mit-pricing",
+        "derman-dynamics"
+      ]
+    },
+    {
+      "id": "ov-05",
+      "order": 5,
+      "title": "Explain hedged P&L rather than promising a volatility trade",
+      "description": "Connect realized moves, paid-for variance and rehedging to a transparent cash ledger; identify the approximation’s missing risks.",
+      "prerequisites": [
+        "ov-04"
+      ],
+      "concepts": [
+        {
+          "title": "A delta hedge leaves a local gamma–theta balance",
+          "explanation": "For a long option hedged using its initial delta, the first-order spot contribution cancels over a small interval. With zero rates and yield, fixed model volatility, and no costs, the Black–Scholes equation relates theta to gamma. The resulting local expression compares the actual squared spot move with a model-implied variance allowance. The sign reverses for a short option.",
+          "formula": "ΔP&L_long,hedged≈(1/2)Γ[(ΔS)²−σ_model² S² Δt], with Δt in years.",
+          "assumptions": [
+            "Zero rates and yield in this simplified expression.",
+            "Small changes, frozen local gamma, diffusion-based pricing and the corresponding delta hedge.",
+            "Volatility mark changes, transaction costs, jumps and funding differences are omitted."
+          ],
+          "common_mistake": "Reading the formula as an exact guaranteed profit whenever a single reported realized-volatility number exceeds an IV quote."
+        },
+        {
+          "title": "The path and the weights matter",
+          "explanation": "Gamma and spot change over the life of an option. The cumulative approximation therefore weights each variance difference by its local gamma and spot squared. An unweighted realized-variance summary discards when and where the movement occurred. Discrete hedging, jumps, volatility re-marking and costs further separate an accounting result from the simplest continuous-diffusion argument.",
+          "formula": "Approximate cumulative P&L=Σ_i (1/2)Γ_i S_i²[(ΔS_i/S_i)²−σ_model,i² Δt_i], before omitted terms.",
+          "assumptions": [
+            "Each interval uses sensitivities and prices known at its start.",
+            "The selected model and hedge policy are declared.",
+            "This is a local attribution, not a path-independent payoff identity."
+          ],
+          "common_mistake": "Using terminal spot alone or an unweighted variance average to explain the whole hedged P&L."
+        },
+        {
+          "title": "Rehedging has a cash account",
+          "explanation": "A self-financing hedge pays for additional shares from cash and deposits sale proceeds into cash. Purchases are not profit merely because shares appear in inventory; marked option value, stock inventory, cash, funding and costs must reconcile. More frequent hedging can reduce some diffusion discretization error while increasing turnover and costs. It cannot remove every gap or liquidity risk.",
+          "formula": "Portfolio value=option mark+hedge shares×spot+cash; trade cash change=−Δshares×execution price−costs.",
+          "assumptions": [
+            "Trade timestamps and execution prices are recorded.",
+            "Cash accrual, dividends and contract multipliers follow explicit conventions.",
+            "A chosen rebalancing policy is evaluated across multiple scenarios."
+          ],
+          "common_mistake": "Counting hedge sale proceeds as profit without subtracting the value of stock sold or ignoring the cost of rebalancing."
+        }
+      ],
+      "worked_example": {
+        "prompt": "Use a local long-option hedge approximation with S=100, gamma=0.02, model volatility 20%, zero carry and Δt=1/250 year. Spot moves by +2. Compute gamma P&L, the model time cost and their difference.",
+        "steps": [
+          "The realized curvature contribution is (1/2)×0.02×2²=0.04.",
+          "The model squared-move allowance is 0.20²×100²/250=1.6.",
+          "The corresponding time cost is (1/2)×0.02×1.6=0.016.",
+          "The local hedge P&L is 0.04−0.016=0.024."
+        ],
+        "answer": "Approximately +0.024 currency units per option-price unit, before costs and omitted risks.",
+        "interpretation": "The result uses a local quadratic approximation. A different gamma path, a volatility re-mark or costs can alter the actual result."
+      },
+      "question_ids": [
+        "ov-05-q1",
+        "ov-05-q2",
+        "ov-05-q3",
+        "ov-05-q4",
+        "ov-05-q5",
+        "ov-05-q6",
+        "ov-05-q7"
+      ],
+      "source_ids": [
+        "sepp-hedging",
+        "mit-pricing",
+        "occ-risks"
+      ]
+    },
+    {
+      "id": "ov-06",
+      "order": 6,
+      "title": "Read a surface and test static consistency",
+      "description": "Separate volatility, total variance and forward variance; use option-price convexity and correctly normalized calendar checks.",
+      "prerequisites": [
+        "ov-05"
+      ],
+      "concepts": [
+        {
+          "title": "Coordinates tell you what you compare",
+          "explanation": "A smile is the pattern of implied volatility across strikes at one expiry. A surface adds maturity. Log-forward moneyness k=ln(K/F_T) distinguishes the strike from its distance to the expiry-specific forward. Total implied variance w=σ_IV² T is a useful coordinate, but it is not generally the price of a variance swap or a physical variance forecast.",
+          "formula": "k=ln(K/F_T); w(k,T)=σ_IV(k,T)² T; σ_IV=√(w/T).",
+          "assumptions": [
+            "Each expiry uses consistent forwards, discounting and year fractions.",
+            "Volatility is decimal and annualized on the declared basis.",
+            "Comparisons identify whether strike, forward moneyness or delta is held fixed."
+          ],
+          "common_mistake": "Comparing quotes at the same numeric strike as though they necessarily have the same forward moneyness."
+        },
+        {
+          "title": "Butterfly checks belong in price space",
+          "explanation": "At a fixed maturity, European call values decrease and are convex in strike. A weighted long-wing, short-middle butterfly has a nonnegative terminal payoff when its weights match the strike spacing. Negative cost for that payoff reveals a static inconsistency in frictionless executable quotes. Positive-looking IVs or a smooth fitted smile do not by themselves establish these properties.",
+          "formula": "For equally spaced K1<K2<K3: C(K1)−2C(K2)+C(K3)≥0. For smooth prices, ∂²C/∂K²≥0.",
+          "assumptions": [
+            "Same underlying, expiry, settlement and option type.",
+            "The simple three-price formula requires equal strike spacing.",
+            "Actual arbitrage analysis uses executable sides, costs and feasible positions."
+          ],
+          "common_mistake": "Checking only that IV is positive or applying the equally spaced butterfly weights to uneven strikes."
+        },
+        {
+          "title": "Calendar checks need normalization and assumptions",
+          "explanation": "In the proportional deterministic-carry setting used for a conventional European surface, total variance at fixed log-forward moneyness should not decrease with maturity. A downward IV term structure can still satisfy this check because the longer maturity accumulates variance for longer. The condition is one part of static consistency; it does not establish butterfly freedom or valid wing behavior. Discrete cash dividends and other contract changes require a model appropriate to those cash flows.",
+          "formula": "For T2>T1 at fixed k: w(k,T2)≥w(k,T1). Forward implied variance slope=[w(k,T2)−w(k,T1)]/(T2−T1).",
+          "assumptions": [
+            "European claims with the same underlying and compatible proportional carry.",
+            "Hold k fixed, not an arbitrary unadjusted strike, when applying this stated criterion.",
+            "This surface slope is not a guarantee of future realized variance or a forward-start option IV."
+          ],
+          "common_mistake": "Declaring calendar arbitrage solely because longer-dated annualized IV is lower."
+        }
+      ],
+      "worked_example": {
+        "prompt": "At the same log-forward moneyness, the 0.25-year IV is 30% and the 1-year IV is 20%. Calculate total variances and the between-maturity forward implied variance slope.",
+        "steps": [
+          "The short total variance is 0.30²×0.25=0.0225.",
+          "The long total variance is 0.20²×1=0.0400.",
+          "Total variance rises even though annualized IV falls.",
+          "The forward variance slope is (0.0400−0.0225)/(1−0.25)=0.0233333.",
+          "Its square root is approximately 15.2753% as an annualized volatility-equivalent slope."
+        ],
+        "answer": "Total variances 0.0225 and 0.0400; forward variance slope ≈0.0233333 per year.",
+        "interpretation": "These two points pass the stated calendar monotonicity check. This alone does not validate an entire surface or price a forward-start option."
+      },
+      "question_ids": [
+        "ov-06-q1",
+        "ov-06-q2",
+        "ov-06-q3",
+        "ov-06-q4",
+        "ov-06-q5",
+        "ov-06-q6",
+        "ov-06-q7"
+      ],
+      "source_ids": [
+        "svi-paper",
+        "mit-pricing"
+      ]
+    },
+    {
+      "id": "ov-07",
+      "order": 7,
+      "title": "State how the surface moves when spot and time move",
+      "description": "Compare sticky-strike, sticky-moneyness and delta-coordinate scenarios; distinguish a calibrated snapshot from a model of future smile dynamics.",
+      "prerequisites": [
+        "ov-06"
+      ],
+      "concepts": [
+        {
+          "title": "A movement rule completes a spot scenario",
+          "explanation": "Sticky strike holds a given expiry’s IV at each fixed strike unchanged for the isolated spot shock. Sticky forward moneyness holds the IV function of k=ln(K/F) unchanged, so an existing fixed-strike contract moves to a different point on that function when the forward moves. Sticky delta instead holds a declared delta-coordinate representation; converting it to strikes requires solving with the chosen spot/forward, premium-adjustment and option conventions. Sticky moneyness is a useful nearby description in some settings, but should not silently replace every delta convention.",
+          "formula": "Fixed K: dV/dS=Δ_BS+ν_decimal·∂σ_imp(K,T)/∂S. If σ=f(k), k=ln(K/F), and F∝S, then ∂σ/∂S=−f′(k)/S.",
+          "assumptions": [
+            "This is an instantaneous spot scenario at fixed expiry, rates and carry.",
+            "The same decimal-volatility convention is used for vega and surface slope.",
+            "The movement rule is an assumption, not a no-arbitrage prediction of actual market behavior."
+          ],
+          "common_mistake": "Treating sticky strike and sticky delta as identical or saying delta is unambiguous without declaring surface response."
+        },
+        {
+          "title": "Level, skew and curvature move separately",
+          "explanation": "A surface can shift in overall level, steepen its skew, alter its wings, or change differently across expiries. Two books with equal total vega can respond differently to these changes. To explain a scenario, specify node perturbations or model-factor changes, transform coordinates consistently, reprice the book and recheck surface consistency.",
+          "formula": "Local factor attribution: ΔV≈Σ_j (∂V/∂a_j) Δa_j, where a_j may represent level, skew, curvature or tenor-specific factors.",
+          "assumptions": [
+            "Factor definitions, units and shocked nodes are recorded.",
+            "Scenario construction preserves the intended spot/forward relationship.",
+            "Large shocks require full repricing and renewed static-consistency checks."
+          ],
+          "common_mistake": "Calling every IV change a parallel vega move or assuming every algebraic surface shock remains arbitrage-free."
+        },
+        {
+          "title": "Event variance changes the time picture",
+          "explanation": "For a deliberately simplified independent-event model, total return variance before an event can be represented as background variance rate times remaining time plus a discrete event variance. As the event passes, its uncertainty leaves the remaining horizon. This can produce a sharp change in annualized volatility, but the actual option surface also reflects jump asymmetry, risk pricing and market updates. The simple variance decomposition is an educational scenario, not an identity for every strike’s market IV.",
+          "formula": "Toy model before event: w(T)=σ_background² T+J²; annualized volatility-equivalent=√(w(T)/T). After event, remove J² from the remaining horizon if no new uncertainty replaces it.",
+          "assumptions": [
+            "J² is the variance of the modeled event return, with independent background returns.",
+            "The event lies inside the selected expiry before it occurs.",
+            "The variance-equivalent simplification is not an exact jump-option pricing formula."
+          ],
+          "common_mistake": "Interpreting an event-related IV drop as a guaranteed loss or gain without repricing the payoff, realized move and hedge."
+        }
+      ],
+      "worked_example": {
+        "prompt": "For a local sticky-forward-moneyness scenario, σ(k)=0.20−0.10k near the point considered, F∝S, S=100, fixed strike, Black–Scholes delta=0.50 and decimal vega=40. What is the total local spot sensitivity?",
+        "steps": [
+          "The smile slope is f′(k)=−0.10 in decimal volatility per log-moneyness unit.",
+          "At fixed strike, ∂k/∂S=−1/S=−0.01.",
+          "Thus ∂σ/∂S=(−0.10)×(−0.01)=0.001.",
+          "The extra chain-rule contribution is 40×0.001=0.04.",
+          "Total local sensitivity is 0.50+0.04=0.54. Under a sticky-strike shock it would be 0.50."
+        ],
+        "answer": "Total local spot sensitivity 0.54 under the specified moneyness rule.",
+        "interpretation": "Both calculations can share the same initial price. Their different deltas arise from different assumptions about the next surface, not arithmetic disagreement."
+      },
+      "question_ids": [
+        "ov-07-q1",
+        "ov-07-q2",
+        "ov-07-q3",
+        "ov-07-q4",
+        "ov-07-q5",
+        "ov-07-q6",
+        "ov-07-q7"
+      ],
+      "source_ids": [
+        "derman-dynamics",
+        "svi-paper",
+        "sepp-hedging"
+      ]
+    },
+    {
+      "id": "ov-08",
+      "order": 8,
+      "title": "Defend a pricing and risk decision with evidence",
+      "description": "Reconcile data, model, contract mechanics and stress results; explain what the model answers and what a human must still decide.",
+      "prerequisites": [
+        "ov-07"
+      ],
+      "concepts": [
+        {
+          "title": "A model pipeline needs falsifiable checks",
+          "explanation": "Start with contract identity, timestamps, units and executable quote context. Check payoffs, parity or suitable bounds, and the numerical behavior of the chosen pricer. A Greek can be checked against an independently implemented bump-and-reprice calculation. A calibration residual is evidence about fit at selected observations, not proof of a correct implementation, future dynamics or reliable extrapolation.",
+          "formula": "Central delta check≈[V(S+h)−V(S−h)]/(2h); central gamma≈[V(S+h)−2V(S)+V(S−h)]/h².",
+          "assumptions": [
+            "Bumps use the same declared frozen inputs or surface rule as the analytic Greek.",
+            "Try a range of h to expose truncation and numerical cancellation.",
+            "Independent checks should not merely call the identical implementation twice."
+          ],
+          "common_mistake": "Accepting a small fitting error as validation of all model assumptions and all downstream uses."
+        },
+        {
+          "title": "Exercise and settlement change the cash flows",
+          "explanation": "A European option can be exercised only at its specified exercise date; an American contract can have early-exercise opportunities under its terms. Dividends, financing and remaining optionality can affect exercise incentives. A short holder can face assignment and associated stock or cash obligations. A pricing or risk calculation must identify settlement method, deliverable, multiplier and exercise cutoffs rather than infer them from a ticker.",
+          "formula": "Position cash flows depend on payoff, exercise policy, deliverable, settlement timing and financing.",
+          "assumptions": [
+            "Use the actual contract specification for operational decisions.",
+            "A European parity identity is not automatically an American exercise rule.",
+            "The educational examples omit contract-specific operational details unless stated."
+          ],
+          "common_mistake": "Treating theoretical intrinsic value or a generic model as a complete instruction for exercise, assignment or settlement."
+        },
+        {
+          "title": "Model risk and liquidity need separate evidence",
+          "explanation": "Stress losses, parameter uncertainty and execution feasibility answer different questions. A book can have small selected Greeks and still face large jump, basis or liquidity losses. A useful risk explanation states scenario construction, data uncertainty, omitted effects and the control that detects a bad assumption. Limits should be evaluated on the relevant portfolio and stressed cash obligations, not inferred from a single option’s premium.",
+          "formula": "Reconciled scenario change=fully repriced positions+hedge/cash changes−execution and funding costs; attribution residual=full change−sum of included approximation terms.",
+          "assumptions": [
+            "Scenario inputs and valuation timestamps are consistent.",
+            "All signed positions and multipliers are included.",
+            "A residual is investigated, not automatically labeled noise."
+          ],
+          "common_mistake": "Using a local risk number as proof of bounded loss or ignoring the cash needed to maintain the hedge."
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic option book is repriced down by 120 under a joint shock. Its stock hedge gains 70, execution costs are 8 and funding costs are 2. A Greek approximation had predicted total net loss 45. Reconcile the actual scenario P&L and approximation residual.",
+        "steps": [
+          "Option and stock changes sum to −120+70=−50.",
+          "Costs reduce this by 8+2=10.",
+          "The reconciled scenario P&L is −60.",
+          "Relative to the approximate −45, the residual is −60−(−45)=−15.",
+          "Investigate omitted nonlinear terms, surface conventions, jump effects and inconsistent timestamps before interpreting the residual."
+        ],
+        "answer": "Reconciled scenario P&L −60; approximation residual −15 currency units.",
+        "interpretation": "The residual identifies the portion that the selected approximation did not explain. It is neither automatically a model bug nor automatically harmless."
+      },
+      "question_ids": [
+        "ov-08-q1",
+        "ov-08-q2",
+        "ov-08-q3",
+        "ov-08-q4",
+        "ov-08-q5",
+        "ov-08-q6",
+        "ov-08-q7"
+      ],
+      "source_ids": [
+        "occ-risks",
+        "cme-greeks",
+        "mit-pricing",
+        "derman-dynamics"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "type": "numeric",
+      "prompt": "A call has strike 50, costs 3 and expires when spot is 52. Ignoring financing and all costs, what is the long call’s profit per option-price unit?",
+      "answer": -1,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is the call’s contractual payoff at this spot?",
+        "Which earlier cash payment must be included in profit?"
+      ],
+      "explanation": "The payoff is 2; subtracting the premium of 3 gives −1.",
+      "remediation": "Draw a dated cash-flow timeline before computing profit.",
+      "id": "ov-01-q1",
+      "skill_id": "ov-01",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-01-foundation",
+      "retest_question_id": "ov-01-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "European options share a strike and expiry. The prepaid-forward value S0 exp(−qT) is 100, the discounted strike K exp(−rT) is 95 and the call is 8. What put value satisfies parity?",
+      "answer": 3,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What value must C−P equal?",
+        "How would you isolate P without reversing the sign?"
+      ],
+      "explanation": "C−P=100−95=5, so P=8−5=3.",
+      "remediation": "Write the long-call/short-put payoff at both an in-the-money and an out-of-the-money terminal spot.",
+      "id": "ov-01-q2",
+      "skill_id": "ov-01",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-01-application",
+      "retest_question_id": "ov-01-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Explain why a long call plus a short put with the same strike and expiry replicates a forward payoff, but a long call alone does not.",
+      "rubric": [
+        {
+          "criterion": "Checks the payoff when terminal spot is above strike.",
+          "points": 1
+        },
+        {
+          "criterion": "Checks the payoff when terminal spot is below strike.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes the two-sided forward obligation from the call’s one-sided right.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Above K the call contributes S_T−K and the put contributes zero. Below K the call contributes zero and the short put contributes −(K−S_T)=S_T−K. A call alone has zero downside payoff rather than the forward’s negative payoff.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What does each option contribute when ST<K?",
+        "Does a forward have a zero payoff floor?"
+      ],
+      "explanation": "Replication requires matching every state, including downside states, not only the scenario one expects.",
+      "remediation": "Make a two-row state table and sum signed payoffs.",
+      "id": "ov-01-q3",
+      "skill_id": "ov-01",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-01-reasoning",
+      "retest_question_id": "ov-01-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A no-income asset has spot 80. The effective funding growth factor over the forward’s term is 1.04. Under frictionless carry, what is the zero-value forward delivery price?",
+      "answer": 83.2,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What amount must a financed purchase repay at delivery?",
+        "Is that repayment the delivery price or the contract’s initial value?"
+      ],
+      "explanation": "The delivery price is 80×1.04=83.2; the newly agreed forward can still have zero initial value.",
+      "remediation": "Separate the labels “delivery price” and “present contract value”.",
+      "id": "ov-01-q4",
+      "skill_id": "ov-01",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-01-fresh-recall",
+      "retest_question_id": "ov-01-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A screen shows American calls and puts whose midpoint difference fails European put–call parity. Why is that observation insufficient to declare executable arbitrage?",
+      "rubric": [
+        {
+          "criterion": "Notes that early exercise changes the European-equality argument.",
+          "points": 1
+        },
+        {
+          "criterion": "Checks matching contract terms, carry/dividends and borrow/funding assumptions.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes midpoint discrepancies from executable bid/ask prices and costs.",
+          "points": 1
+        }
+      ],
+      "model_answer": "American exercise rights can change the relevant bounds, so European equality cannot simply be imposed. I would verify contract and carry conventions, early-exercise effects and borrow availability, then compare executable quotes with all costs. A midpoint mismatch alone is not a completed arbitrage argument.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Does the European replication argument account for early exercise?",
+        "Can all legs be executed at their displayed midpoints?"
+      ],
+      "explanation": "An arbitrage claim must identify feasible trades and nonnegative net outcomes under the actual contract and market constraints.",
+      "remediation": "Restate the exact instruments and cash flows before applying an identity.",
+      "id": "ov-01-q5",
+      "skill_id": "ov-01",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-01-boundary",
+      "retest_question_id": "ov-01-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a new mentee the difference among a call’s strike, premium, expiry payoff and funded profit using one numerical example of your own.",
+      "rubric": [
+        {
+          "criterion": "Defines all four quantities with their dates.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses a coherent example and correct payoff.",
+          "points": 1
+        },
+        {
+          "criterion": "Includes a stated funding or zero-funding convention.",
+          "points": 1
+        },
+        {
+          "criterion": "Does not equate a positive payoff with positive profit.",
+          "points": 1
+        }
+      ],
+      "model_answer": "For example, a call with strike 100 costs 6 today. If spot ends at 104, its payoff is 4. With zero financing cost its profit is 4−6=−2; with a funding growth factor, the premium must first be carried to expiry. The strike sets the exercise exchange and is not the premium.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which number is paid today and which sets the expiry exchange?",
+        "Can your example have a positive payoff but a loss?"
+      ],
+      "explanation": "Teaching the distinctions with a counterexample exposes whether the cash-flow model is understood.",
+      "remediation": "Change the terminal spot and financing assumption, then recompute without using memorized labels.",
+      "id": "ov-01-q6",
+      "skill_id": "ov-01",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-01-teach-back",
+      "retest_question_id": "ov-01-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "One call with K=90 costs 4 today. At expiry ST=100. Its premium is funded at an effective growth factor of 1.05 over the term; ignore other costs. What is expiry profit?",
+      "answer": 5.8,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is the exercise payoff?",
+        "What is the premium debt at the same date?"
+      ],
+      "explanation": "The payoff is 10 and funded premium is 4.2, leaving 5.8.",
+      "remediation": "Align the dates of every cash flow and state the position multiplier.",
+      "id": "ov-01-q7",
+      "skill_id": "ov-01",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-01-fresh-final",
+      "retest_question_id": "ov-01-q4"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A one-period model has u=1.3, d=0.9 and risk-free gross growth R=1.1. What is the risk-neutral up weight?",
+      "answer": 0.5,
+      "absolute_tolerance": 1e-06,
+      "unit": "probability weight",
+      "narrower_probes": [
+        "Which gross growth factor must the weighted stock return match?",
+        "What weight solves p*u+(1−p)*d=R?"
+      ],
+      "explanation": "(1.1−0.9)/(1.3−0.9)=0.5.",
+      "remediation": "Check that the weight is between zero and one and reproduces the risk-free growth factor.",
+      "id": "ov-02-q1",
+      "skill_id": "ov-02",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-02-foundation",
+      "retest_question_id": "ov-02-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Use the European Black–Scholes call formula with S=100, K=100, T=1 year, r=q=0 and sigma=0.20. The normal CDF values are N(d1)=0.53982784 and N(d2)=0.46017216. What is the call value per option-price unit?",
+      "answer": 7.965568,
+      "absolute_tolerance": 0.0001,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What do the stock and strike discount factors become when r=q=0?",
+        "Which normal probability multiplies spot, and which multiplies strike?"
+      ],
+      "explanation": "Here d1=0.10 and d2=−0.10. The value is 100×0.53982784−100×0.46017216=7.965568, subject to the supplied CDF rounding.",
+      "remediation": "Check d1 and d2, apply each discount factor, then verify that the price lies between its zero lower bound and the stock-price upper bound.",
+      "id": "ov-02-q2",
+      "skill_id": "ov-02",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-02-application",
+      "retest_question_id": "ov-02-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A colleague estimates a physical up probability of 70% and substitutes it into a complete two-state replication price. Explain why that changes the question being answered.",
+      "rubric": [
+        {
+          "criterion": "Distinguishes physical expectations from the replication-implied risk-neutral weight.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that identical replicable payoffs must have the replication cost under the model.",
+          "points": 1
+        },
+        {
+          "criterion": "Allows that physical probabilities can matter for forecasts or risk analysis without determining this no-arbitrage price.",
+          "points": 1
+        }
+      ],
+      "model_answer": "The physical estimate describes a forecast of state frequencies. The replication price comes from traded state payoffs and financing, which imply a different weighting. Substituting 70% produces a different expectation and generally breaks equality with the cost of the replicating portfolio. Physical probabilities remain relevant to expected returns and risk questions.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What fixes the shares-and-cash hedge in the two states?",
+        "Would a new forecast change that hedge’s current traded cost?"
+      ],
+      "explanation": "Risk-neutral pricing is a valuation representation, not a claim that investors actually expect risk-free returns.",
+      "remediation": "Solve the hedge first, then derive the weight that reproduces its cost.",
+      "id": "ov-02-q3",
+      "skill_id": "ov-02",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-02-reasoning",
+      "retest_question_id": "ov-02-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh two-state check: S0=50, terminal prices are 60 and 40, and a derivative pays 8 and 2 respectively. How many shares reproduce the payoff difference?",
+      "answer": 0.3,
+      "absolute_tolerance": 1e-06,
+      "unit": "shares per derivative-price unit",
+      "narrower_probes": [
+        "What is the difference between the two derivative payoffs?",
+        "What is the difference between the two terminal stock prices?"
+      ],
+      "explanation": "Delta=(8−2)/(60−40)=6/20=0.3. The cash position handles the remaining level.",
+      "remediation": "Check both terminal states after solving for the cash balance.",
+      "id": "ov-02-q4",
+      "skill_id": "ov-02",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-02-fresh-recall",
+      "retest_question_id": "ov-02-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "An implied-volatility solver returns 400% for an almost-expired, far-out-of-the-money quote near its minimum tick. Explain why a converged root is not enough to trust the volatility estimate.",
+      "rubric": [
+        {
+          "criterion": "Checks price bounds, timestamp and instrument/carry conventions.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains low vega and sensitivity to price ticks or bid/ask uncertainty.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes a numerical root from reliable model identification.",
+          "points": 1
+        },
+        {
+          "criterion": "Suggests reporting a range or flagging the quote rather than false precision.",
+          "points": 1
+        }
+      ],
+      "model_answer": "I would first validate the quote, bounds and contract inputs. Near expiry and far from the strike, vega may be tiny, so a tick-size change can move the inferred IV dramatically. A root can be numerically valid yet poorly identified. I would inspect bid/ask-implied ranges and flag unstable points rather than treating 400% as a precise fact.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "How much does model price change for a small volatility bump here?",
+        "How does that change compare with the quote’s tick or spread?"
+      ],
+      "explanation": "Inverse problems become unstable when the forward model is locally insensitive to the unknown input.",
+      "remediation": "Compare price uncertainty with vega and solve over a plausible quote interval.",
+      "id": "ov-02-q5",
+      "skill_id": "ov-02",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-02-boundary",
+      "retest_question_id": "ov-02-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee why Black–Scholes call delta, risk-neutral exercise probability and physical exercise probability need not be equal.",
+      "rubric": [
+        {
+          "criterion": "Identifies delta as a price sensitivity and gives exp(−qT)N(d1).",
+          "points": 1
+        },
+        {
+          "criterion": "Identifies risk-neutral terminal exercise probability as N(d2).",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that physical probability uses a different distribution or drift.",
+          "points": 1
+        },
+        {
+          "criterion": "States the model assumptions and avoids a universal delta-as-probability claim.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Delta measures how the call value changes with spot, and in Black–Scholes it is exp(−qT)N(d1). The Q-probability that terminal spot exceeds strike is N(d2). A physical probability needs a real-world return model and can differ from both. The formulas are conditional on European exercise and the diffusion/carry assumptions.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What derivative defines delta?",
+        "Which distribution defines the event probability?"
+      ],
+      "explanation": "Similar-looking normal terms represent different economic objects.",
+      "remediation": "Use a digital payoff and a vanilla payoff side by side to explain the distinction.",
+      "id": "ov-02-q6",
+      "skill_id": "ov-02",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-02-teach-back",
+      "retest_question_id": "ov-02-q5"
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "A European call quote exceeds its prepaid-forward upper bound under consistent inputs. What should a pricing pipeline do first?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Return whichever implied volatility makes the optimizer stop"
+        },
+        {
+          "id": "b",
+          "text": "Flag the bound violation and investigate conventions and executable data"
+        },
+        {
+          "id": "c",
+          "text": "Treat the excess as proof that physical expected returns are high"
+        }
+      ],
+      "correct_choice_id": "b",
+      "narrower_probes": [
+        "Can increasing volatility raise a European call above this upper bound in the model?",
+        "Could an input mismatch create an apparent violation?"
+      ],
+      "explanation": "The data or conventions need investigation; an ordinary Black–Scholes IV cannot repair a true upper-bound violation.",
+      "remediation": "Validate the contract, carry, dates and quotes before accepting solver output.",
+      "id": "ov-02-q7",
+      "skill_id": "ov-02",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-02-fresh-final",
+      "retest_question_id": "ov-02-q4"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A position has delta 0.4 per option-price unit. Spot rises by 3. Ignoring every other term, what is the first-order value change?",
+      "answer": 1.2,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "Which sensitivity multiplies the spot change?",
+        "Is the delta signed for a long or short position?"
+      ],
+      "explanation": "0.4×3=1.2.",
+      "remediation": "Write the sensitivity units beside the spot move.",
+      "id": "ov-03-q1",
+      "skill_id": "ov-03",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-03-diagnostic",
+      "retest_question_id": "ov-03-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "One option-price unit has delta 0.5 and gamma 0.06. Spot changes by −2. Holding all other inputs fixed, what is its second-order approximate value change?",
+      "answer": -0.88,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is the signed first-order term?",
+        "What is one-half gamma times the squared spot move?"
+      ],
+      "explanation": "0.5×(−2)+(1/2)×0.06×4=−1+0.12=−0.88.",
+      "remediation": "Keep the linear sign and the squared curvature contribution separate.",
+      "id": "ov-03-q2",
+      "skill_id": "ov-03",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-03-application",
+      "retest_question_id": "ov-03-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Two books are both delta-neutral now. One is long gamma and the other is short gamma. Why does this not make their risks equivalent?",
+      "rubric": [
+        {
+          "criterion": "Explains that zero delta cancels only the local first-order spot term.",
+          "points": 1
+        },
+        {
+          "criterion": "Contrasts the signs of the quadratic contribution.",
+          "points": 1
+        },
+        {
+          "criterion": "Discusses rehedging, time decay and the limits of a local expansion.",
+          "points": 1
+        }
+      ],
+      "model_answer": "For a small isolated move, the long-gamma book has a positive quadratic spot contribution and the short-gamma book a negative one. Their deltas also change in opposite ways. Theta, volatility changes, costs and discrete rebalancing still affect the total result; zero current delta does not equal zero risk.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which term survives after the delta contribution is removed?",
+        "How does each book’s delta change after spot rises?"
+      ],
+      "explanation": "Equal first derivatives do not imply equal second derivatives or equal scenario outcomes.",
+      "remediation": "Compare the two books under both a small upward and a small downward move.",
+      "id": "ov-03-q3",
+      "skill_id": "ov-03",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-03-reasoning",
+      "retest_question_id": "ov-03-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh units check: a long position has theta −36.5 currency units per year, reported on a 365-day basis. With other inputs fixed, what is the approximate value change over two calendar days?",
+      "answer": -0.2,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What fraction of a year is two days under the stated convention?",
+        "Does the sign describe passing time or remaining maturity?"
+      ],
+      "explanation": "−36.5×2/365=−0.2.",
+      "remediation": "Convert the clock before multiplying.",
+      "id": "ov-03-q4",
+      "skill_id": "ov-03",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-03-recall",
+      "retest_question_id": "ov-03-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Why is a second-order Greek approximation especially fragile for an at-the-money option immediately before expiry when spot can jump across the strike?",
+      "rubric": [
+        {
+          "criterion": "Identifies the payoff kink or rapidly changing curvature near expiry.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that a finite jump is not an infinitesimal move.",
+          "points": 1
+        },
+        {
+          "criterion": "Proposes full scenario repricing with explicit exercise and settlement conventions.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Near expiry, small changes in spot can move the contract between exercise and no exercise, and the local derivatives can change sharply. A jump crosses this region without continuous rehedging. I would fully reprice or evaluate terminal payoffs across scenarios and include settlement and hedge execution, rather than trust one frozen gamma.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Is the expiry payoff differentiable at the strike?",
+        "Can a hedge trade during an instantaneous gap?"
+      ],
+      "explanation": "A smooth local expansion cannot reproduce every boundary or jump outcome.",
+      "remediation": "Compare exact call payoffs with a frozen Taylor expansion on either side of strike.",
+      "id": "ov-03-q5",
+      "skill_id": "ov-03",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-03-edge_case",
+      "retest_question_id": "ov-03-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee how to turn per-option delta, gamma and daily theta into the exposure of 10 short contracts with multiplier 100. Explain what remains after a stock delta hedge.",
+      "rubric": [
+        {
+          "criterion": "Uses signed quantity −10 and multiplier 100 for all option Greeks.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains the units and the gamma one-half factor in a P&L approximation.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses a consistent time convention.",
+          "points": 1
+        },
+        {
+          "criterion": "States that gamma, theta and other risks remain after delta hedging.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Multiply each per-option Greek by −1000 to obtain the signed book Greek. Delta multiplies the spot change, one-half gamma multiplies its square, and daily theta multiplies elapsed days. A stock hedge of minus the book delta offsets the first-order spot exposure at that instant; it leaves curvature, time and volatility risks.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "How many signed option-price units does the book contain?",
+        "Does a stock position supply option gamma or option vega?"
+      ],
+      "explanation": "The contract multiplier and position sign belong in every sensitivity, not just premium accounting.",
+      "remediation": "Recalculate the hedge if the option delta changes.",
+      "id": "ov-03-q6",
+      "skill_id": "ov-03",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-03-teach_back",
+      "retest_question_id": "ov-03-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A delta-hedged long option-price unit has gamma 0.08. Spot changes by 3 in one day and daily theta is −0.10. Ignore volatility changes, carry, costs and higher-order terms. What is approximate hedged P&L?",
+      "answer": 0.26,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What remains after the initial delta term is hedged?",
+        "What is the curvature term minus the one-day time cost?"
+      ],
+      "explanation": "(1/2)×0.08×9−0.10=0.26.",
+      "remediation": "List omitted risk factors before using the result.",
+      "id": "ov-03-q7",
+      "skill_id": "ov-03",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-03-final",
+      "retest_question_id": "ov-03-q4"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Vega is 0.25 currency units per volatility percentage point. IV rises from 20% to 23%. What is the first-order volatility contribution?",
+      "answer": 0.75,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "How many percentage points did volatility move?",
+        "Has the quoted vega already been scaled per percentage point?"
+      ],
+      "explanation": "0.25×3=0.75.",
+      "remediation": "Write 20%→23% as both 3 points and 0.03 decimal.",
+      "id": "ov-04-q1",
+      "skill_id": "ov-04",
+      "check_kind": "diagnostic",
+      "difficulty": 3,
+      "independent_group": "ov-04-diagnostic",
+      "retest_question_id": "ov-04-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Decimal vanna is −0.4 currency units per spot unit per decimal-volatility unit. Spot rises by 5 and sigma rises by 0.02. What is the mixed Taylor contribution alone?",
+      "answer": -0.04,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "Which two moves multiply vanna?",
+        "Does the symmetric mixed derivative term retain a one-half?"
+      ],
+      "explanation": "−0.4×5×0.02=−0.04, with no extra one-half.",
+      "remediation": "Expand a two-variable Taylor formula and combine its two equal mixed terms.",
+      "id": "ov-04-q2",
+      "skill_id": "ov-04",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-04-application",
+      "retest_question_id": "ov-04-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A book’s aggregate vega is zero. Explain how it can still lose when short-dated volatility rises and long-dated volatility falls.",
+      "rubric": [
+        {
+          "criterion": "Distinguishes an aggregate parallel bump from tenor-specific exposures.",
+          "points": 1
+        },
+        {
+          "criterion": "Identifies offsetting signed bucket vegas.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that nonparallel moves need not cancel.",
+          "points": 1
+        },
+        {
+          "criterion": "Mentions nonlinear or cross terms as additional residual risk.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Zero aggregate vega can mean negative short-tenor exposure offsets positive long-tenor exposure under the same parallel bump. If short-tenor vega is −10 and long-tenor vega is +10 currency units per volatility point, a +2-point short-tenor move and a −1-point long-tenor move produce −10×2+10×(−1)=−30. The bucket vegas cancel for a common parallel move but reinforce losses under this twist. Volga and spot-volatility cross effects can add further P&L.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What two exposures could add to zero under a parallel bump?",
+        "Do those exposures still cancel if the bumps have opposite signs?"
+      ],
+      "explanation": "A scalar neutrality condition eliminates one chosen perturbation, not an entire risk surface.",
+      "remediation": "Build a two-bucket signed-vega table and shock each bucket separately.",
+      "id": "ov-04-q3",
+      "skill_id": "ov-04",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-04-reasoning",
+      "retest_question_id": "ov-04-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A price derivative has rho 80 currency units per decimal rate unit. For an explicitly defined parallel rate bump of +25 basis points with other stated inputs fixed, what is first-order rate P&L?",
+      "answer": 0.2,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "How many decimal rate units are 25 basis points?",
+        "What units cancel when rho multiplies the rate change?"
+      ],
+      "explanation": "25 basis points=0.0025, so 80×0.0025=0.2.",
+      "remediation": "Convert basis points before applying the sensitivity.",
+      "id": "ov-04-q4",
+      "skill_id": "ov-04",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-04-recall",
+      "retest_question_id": "ov-04-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Two risk engines report different deltas for the same vanilla option and current price. One freezes strike IV; the other moves IV with the surface after a spot bump. Can both be internally consistent?",
+      "rubric": [
+        {
+          "criterion": "Distinguishes a partial spot derivative from a total derivative under a surface rule.",
+          "points": 1
+        },
+        {
+          "criterion": "Includes a vega times IV-response term.",
+          "points": 1
+        },
+        {
+          "criterion": "Requires matched units, inputs and perturbation conventions before comparison.",
+          "points": 1
+        },
+        {
+          "criterion": "Does not conclude that either rule guarantees the market response.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Yes. One computes the spot partial derivative at fixed IV. The other can include vega times the assumed change of fixed-strike IV with spot. Their current prices may agree while their scenario rules differ. I would compare all conventions and then judge the movement model against observations and stresses; neither is guaranteed by price agreement.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which variable is held fixed in each derivative?",
+        "How does the chain rule change the total spot response?"
+      ],
+      "explanation": "A Greek is incomplete without its definition of what moves and what is held fixed.",
+      "remediation": "Compute a finite spot bump with and without the surface adjustment.",
+      "id": "ov-04-q5",
+      "skill_id": "ov-04",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-04-edge_case",
+      "retest_question_id": "ov-04-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee the difference among vega, vanna and volga. Use a two-dimensional spot/volatility scenario and specify all volatility units.",
+      "rubric": [
+        {
+          "criterion": "Defines vega as the first volatility derivative.",
+          "points": 1
+        },
+        {
+          "criterion": "Defines vanna as the spot-volatility mixed derivative.",
+          "points": 1
+        },
+        {
+          "criterion": "Defines volga as volatility curvature.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses decimal or point units consistently and distinguishes cross from squared terms.",
+          "points": 1
+        }
+      ],
+      "model_answer": "With decimal sigma, vega multiplies Δσ; vanna multiplies ΔSΔσ; one-half volga multiplies (Δσ)². For a spot rise and a volatility fall, the mixed product is negative before multiplying signed vanna, while the squared-volatility factor is nonnegative. The derivatives describe different local effects and can have different signs.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which term remains when only volatility moves?",
+        "Which term changes sign when only the spot move reverses?"
+      ],
+      "explanation": "A useful explanation connects each derivative to a controlled change in inputs.",
+      "remediation": "Reverse one shock at a time and explain which terms change sign.",
+      "id": "ov-04-q6",
+      "skill_id": "ov-04",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-04-teach_back",
+      "retest_question_id": "ov-04-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Decimal vega is 30 and decimal volga is 200. Sigma rises from 0.20 to 0.24, while all other inputs are fixed. What is the second-order volatility-only value change?",
+      "answer": 1.36,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is Δsigma in decimal units?",
+        "What are the separate linear and one-half-curvature contributions?"
+      ],
+      "explanation": "30×0.04+(1/2)×200×0.04²=1.20+0.16=1.36.",
+      "remediation": "Compare the approximation with a full model reprice for larger shocks.",
+      "id": "ov-04-q7",
+      "skill_id": "ov-04",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-04-final",
+      "retest_question_id": "ov-04-q4"
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "A long option has just been delta-hedged. Which risk is still present immediately after the hedge?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Curvature and volatility risk remain"
+        },
+        {
+          "id": "b",
+          "text": "All possible losses have been removed"
+        },
+        {
+          "id": "c",
+          "text": "Only the option’s original premium can change"
+        }
+      ],
+      "correct_choice_id": "a",
+      "narrower_probes": [
+        "Which price derivative is canceled by the stock hedge?",
+        "Does the stock hedge remove a second derivative or a volatility sensitivity?"
+      ],
+      "explanation": "The stock hedge offsets the current first-order spot exposure; gamma, vega and other risks remain.",
+      "remediation": "List the exposures that stock does and does not provide.",
+      "id": "ov-05-q1",
+      "skill_id": "ov-05",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-05-diagnostic",
+      "retest_question_id": "ov-05-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Use the simplified zero-carry gamma–theta expression: gamma=0.04, S=50, model sigma=0.20, Δt=1/100 year, and ΔS=1. What is approximate long delta-hedged P&L?",
+      "answer": 0,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is the observed squared spot move?",
+        "What is sigma² times S² times Δt?"
+      ],
+      "explanation": "Both squared-move terms equal 1, so (1/2)×0.04×(1−1)=0.",
+      "remediation": "Check that time is in years and volatility is decimal.",
+      "id": "ov-05-q2",
+      "skill_id": "ov-05",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-05-application",
+      "retest_question_id": "ov-05-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Two paths have the same sum of squared returns but different timings. Why can the same delta-hedged vanilla option produce different P&L on them?",
+      "rubric": [
+        {
+          "criterion": "Explains that gamma and spot-squared weights vary by state and time.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes weighted variance attribution from an unweighted return summary.",
+          "points": 1
+        },
+        {
+          "criterion": "Names at least one practical additional effect such as discrete rehedging, jumps, costs or IV re-marking.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Movement when the option has large gamma can contribute differently from movement when it is far from the strike or earlier in life. The local variance differences are weighted by gamma times spot squared, so equal unweighted sums do not force equal results. Execution times, costs and volatility marks can create further differences.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Is option gamma constant along either path?",
+        "Would a move far from the strike have the same local weight as a move near expiry at the strike?"
+      ],
+      "explanation": "The option’s changing state determines its exposure to each interval’s movement.",
+      "remediation": "Construct two intervals with unequal gamma weights and exchange their return magnitudes.",
+      "id": "ov-05-q3",
+      "skill_id": "ov-05",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-05-reasoning",
+      "retest_question_id": "ov-05-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh attribution check: a delta-hedged position’s gamma contribution is +0.18, theta contribution is −0.11, and transaction costs are 0.02. All other terms are stipulated zero. What is net P&L?",
+      "answer": 0.05,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "Which entries increase portfolio value?",
+        "Are transaction costs a payment or a gain?"
+      ],
+      "explanation": "0.18−0.11−0.02=0.05.",
+      "remediation": "Reconcile every signed contribution to the cash-and-position ledger.",
+      "id": "ov-05-q4",
+      "skill_id": "ov-05",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-05-recall",
+      "retest_question_id": "ov-05-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A backtest improves every time the hedge interval shrinks and assumes zero transaction costs and continuous prices. Why might the conclusion fail around an overnight earnings gap?",
+      "rubric": [
+        {
+          "criterion": "Identifies that a jump cannot be continuously hedged during the gap.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains missing execution costs and liquidity assumptions.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes model approximation from actual cash P&L.",
+          "points": 1
+        },
+        {
+          "criterion": "Proposes jump and cost stress tests rather than claiming a universal hedge frequency.",
+          "points": 1
+        }
+      ],
+      "model_answer": "The simulation excludes the event that matters: a price discontinuity when the hedge cannot trade. Real rebalancing also incurs spreads, fees, slippage and perhaps constrained liquidity. I would retain a self-financing cash ledger and test jump sizes, timing, widened spreads and alternative hedge schedules before generalizing the apparent improvement.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Can the strategy trade at prices that the market skips?",
+        "What happens to turnover when the hedge interval shrinks?"
+      ],
+      "explanation": "A strategy can look safer only because its test removed the source of risk.",
+      "remediation": "Add a discrete gap and execution-cost model, then inspect each cash flow.",
+      "id": "ov-05-q5",
+      "skill_id": "ov-05",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-05-edge_case",
+      "retest_question_id": "ov-05-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee why “realized volatility exceeded implied volatility” is incomplete evidence for the profit of a particular hedged option position.",
+      "rubric": [
+        {
+          "criterion": "Specifies long or short position and the hedge policy.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains gamma-weighted path dependence.",
+          "points": 1
+        },
+        {
+          "criterion": "Includes premium, funding, IV changes and execution costs where relevant.",
+          "points": 1
+        },
+        {
+          "criterion": "Avoids guaranteeing profit from a scalar volatility comparison.",
+          "points": 1
+        }
+      ],
+      "model_answer": "I need the position sign, contract, opening price, hedge model and rebalancing policy. The simple long-option relation compares local realized and model variance with changing gamma weights. A headline realized-volatility measure does not supply that path information. Actual P&L also includes costs, funding and marking effects, so the cash ledger must decide the outcome.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Does one volatility number describe the timing of all returns?",
+        "What costs and marking changes does the simplified formula omit?"
+      ],
+      "explanation": "A conditional mathematical explanation should not become an unconditional profitability claim.",
+      "remediation": "Write a list of required inputs before making the P&L statement.",
+      "id": "ov-05-q6",
+      "skill_id": "ov-05",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-05-teach_back",
+      "retest_question_id": "ov-05-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A hedge starts with −0.5 shares. The target after a price move is −0.7 shares, and execution is at 100 with zero costs. What is the cash-account change from rehedging alone? Use positive for cash received.",
+      "answer": 20,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What is the signed change in share inventory?",
+        "Does moving from −0.5 to −0.7 mean buying or selling 0.2 shares?"
+      ],
+      "explanation": "Δshares=−0.2, so trade cash change=−(−0.2)×100=+20. This cash receipt alone is not profit.",
+      "remediation": "Record both the stock inventory change and the offsetting cash movement.",
+      "id": "ov-05-q7",
+      "skill_id": "ov-05",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-05-final",
+      "retest_question_id": "ov-05-q4"
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "At fixed log-forward moneyness under compatible proportional carry, six-month IV is 30% and one-year IV is 25%. Which conclusion follows from total variance alone?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The lower one-year IV proves calendar arbitrage"
+        },
+        {
+          "id": "b",
+          "text": "The two total variances are equal"
+        },
+        {
+          "id": "c",
+          "text": "Total variance rises from 0.045 to 0.0625, so these points pass that calendar check"
+        }
+      ],
+      "correct_choice_id": "c",
+      "narrower_probes": [
+        "What is sigma squared times maturity for each point?",
+        "Does a lower annualized rate imply a smaller accumulated variance?"
+      ],
+      "explanation": "0.30²×0.5=0.045 and 0.25²×1=0.0625; the second exceeds the first.",
+      "remediation": "Compare total variance on the stated coordinate before interpreting the IV slope.",
+      "id": "ov-06-q1",
+      "skill_id": "ov-06",
+      "check_kind": "diagnostic",
+      "difficulty": 4,
+      "independent_group": "ov-06-diagnostic",
+      "retest_question_id": "ov-06-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "European call values at equally spaced strikes 90, 100 and 110 are 13, 8 and 2. What is the cost of the butterfly +1 low-strike call, −2 middle calls, +1 high-strike call?",
+      "answer": -1,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What are the signed quantities of the three calls?",
+        "What is 13 minus twice 8 plus 2?"
+      ],
+      "explanation": "13−16+2=−1. The negative cost is inconsistent with this nonnegative terminal butterfly payoff under frictionless executable prices.",
+      "remediation": "Draw the payoff and check quote sides and costs before calling it executable arbitrage.",
+      "id": "ov-06-q2",
+      "skill_id": "ov-06",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-06-application",
+      "retest_question_id": "ov-06-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Why can an interpolator fit every positive IV quote smoothly yet imply negative probability mass between strikes?",
+      "rubric": [
+        {
+          "criterion": "Explains that positive IV at individual points does not impose price convexity.",
+          "points": 1
+        },
+        {
+          "criterion": "Links negative call-price curvature to a negative inferred state-price density.",
+          "points": 1
+        },
+        {
+          "criterion": "Calls for checking interpolated prices and boundaries, not only quoted nodes.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Each positive IV produces a plausible individual Black–Scholes price, but the collection need not form a convex call-price curve in strike. An interpolator can bend prices the wrong way between nodes, giving negative second derivative and an invalid inferred density. I would test strike slopes, convexity, boundaries and calendar consistency over the interpolated domain.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Does positive volatility constrain the curvature of the entire price curve?",
+        "Where could a spline violate convexity even if quoted nodes look acceptable?"
+      ],
+      "explanation": "Cross-contract consistency is stronger than individually plausible prices.",
+      "remediation": "Evaluate densely spaced price butterflies around interpolated regions.",
+      "id": "ov-06-q3",
+      "skill_id": "ov-06",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-06-reasoning",
+      "retest_question_id": "ov-06-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh term-structure check at fixed log-forward moneyness: w(0.5)=0.02 and w(1.0)=0.05. What is the forward implied variance slope over the interval?",
+      "answer": 0.06,
+      "absolute_tolerance": 1e-06,
+      "unit": "variance per year",
+      "narrower_probes": [
+        "What is the change in total variance?",
+        "How long is the maturity interval in years?"
+      ],
+      "explanation": "(0.05−0.02)/(1.0−0.5)=0.06. This is a variance slope, not 6% volatility.",
+      "remediation": "Keep variance and its square root in distinct columns.",
+      "id": "ov-06-q4",
+      "skill_id": "ov-06",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-06-recall",
+      "retest_question_id": "ov-06-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A corporate action introduces a large known cash dividend between two expiries. Why should you not mechanically apply an unadjusted same-strike calendar-price rule or a proportional-yield surface formula?",
+      "rubric": [
+        {
+          "criterion": "Identifies changed forward/carry and the discrete cash-flow structure.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes equal strike from equal forward moneyness.",
+          "points": 1
+        },
+        {
+          "criterion": "Requires contract adjustments and a dividend-aware valuation/consistency treatment.",
+          "points": 1
+        },
+        {
+          "criterion": "Avoids asserting that all maturity price decreases are arbitrage.",
+          "points": 1
+        }
+      ],
+      "model_answer": "The asset’s ex-dividend price and expiry-specific forwards change, and a discrete cash dividend is not automatically equivalent to a proportional yield model. Equal strikes need not represent comparable normalized claims. I would verify corporate-action terms, dividend timing and forwards, then apply consistency tests justified for those actual cash flows and contracts.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What happens to the asset price when the dividend is paid?",
+        "Which assumptions made the original maturity comparison valid?"
+      ],
+      "explanation": "An arbitrage condition must match the cash flows and coordinate system being tested.",
+      "remediation": "Write the dividend-inclusive replication argument before selecting a calendar constraint.",
+      "id": "ov-06-q5",
+      "skill_id": "ov-06",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-06-edge_case",
+      "retest_question_id": "ov-06-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee the distinction among smile, skew, term structure, total implied variance and forward implied variance. Explain one consistency check and what it does not prove.",
+      "rubric": [
+        {
+          "criterion": "Defines strike variation versus maturity variation.",
+          "points": 1
+        },
+        {
+          "criterion": "Defines total variance as IV squared times time.",
+          "points": 1
+        },
+        {
+          "criterion": "Defines the between-maturity variance slope with matched coordinates.",
+          "points": 1
+        },
+        {
+          "criterion": "States a valid convexity or normalized-calendar check and a remaining limitation.",
+          "points": 1
+        }
+      ],
+      "model_answer": "A smile describes strike variation at one expiry; skew describes its directional slope or asymmetry. Term structure compares maturities on a stated coordinate. Total variance is IV² times maturity, and the forward variance slope divides its change by the time interval. Nondecreasing total variance at fixed log-forward moneyness checks one calendar condition under suitable carry; it does not establish strike convexity or future surface dynamics.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which axis changes in each comparison?",
+        "Can one maturity condition rule out a bad butterfly within a slice?"
+      ],
+      "explanation": "Surface understanding requires both clear coordinates and separate consistency conditions.",
+      "remediation": "Sketch a strike-by-maturity table and label which test compares which entries.",
+      "id": "ov-06-q6",
+      "skill_id": "ov-06",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-06-teach_back",
+      "retest_question_id": "ov-06-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "At fixed log-forward moneyness, one-year IV is 20%. What total implied variance must a two-year point have at minimum to meet the stated nondecreasing-total-variance condition?",
+      "answer": 0.04,
+      "absolute_tolerance": 1e-06,
+      "unit": "total variance",
+      "narrower_probes": [
+        "What is the one-year total variance?",
+        "What quantity must not decrease as maturity increases?"
+      ],
+      "explanation": "The one-year total variance is 0.20²×1=0.04, so the two-year total variance must be at least 0.04.",
+      "remediation": "Distinguish this lower total-variance bound from an equal-IV requirement.",
+      "id": "ov-06-q7",
+      "skill_id": "ov-06",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-06-final",
+      "retest_question_id": "ov-06-q4"
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "For an isolated spot move at fixed expiry under sticky strike, what happens to IV at an existing fixed strike?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "It must equal the new at-the-money IV"
+        },
+        {
+          "id": "b",
+          "text": "It is held unchanged by the scenario rule"
+        },
+        {
+          "id": "c",
+          "text": "It must rise by the same percentage as spot"
+        }
+      ],
+      "correct_choice_id": "b",
+      "narrower_probes": [
+        "Which coordinate is declared sticky?",
+        "Is the strike of an existing contract changed by the spot move?"
+      ],
+      "explanation": "Sticky strike freezes IV at fixed K for this scenario. It does not claim that actual market IV must remain fixed.",
+      "remediation": "Distinguish a scenario convention from a forecast.",
+      "id": "ov-07-q1",
+      "skill_id": "ov-07",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-07-diagnostic",
+      "retest_question_id": "ov-07-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "A scenario gives fixed-strike ∂sigma/∂S=−0.002. Black–Scholes delta is 0.60 and decimal vega is 25. What is the total local spot sensitivity?",
+      "answer": 0.55,
+      "absolute_tolerance": 1e-06,
+      "unit": "option-price units per spot unit",
+      "narrower_probes": [
+        "What extra term does the chain rule add?",
+        "What is the sign of vega times the stated IV response?"
+      ],
+      "explanation": "0.60+25×(−0.002)=0.55.",
+      "remediation": "Check that vega and the IV derivative both use decimal volatility.",
+      "id": "ov-07-q2",
+      "skill_id": "ov-07",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-07-application",
+      "retest_question_id": "ov-07-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Two models fit the same current European option surface. Why can they disagree about a forward-start option and a hedge after a spot move?",
+      "rubric": [
+        {
+          "criterion": "Distinguishes a current marginal-price fit from joint future spot/volatility dynamics.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that future conditional distributions and smile movement are not fixed by one snapshot.",
+          "points": 1
+        },
+        {
+          "criterion": "Connects the difference to path-dependent or forward-start valuation and hedging.",
+          "points": 1
+        },
+        {
+          "criterion": "Suggests comparing model assumptions and scenario performance.",
+          "points": 1
+        }
+      ],
+      "model_answer": "A current surface constrains prices of terminal payoffs across present maturities, but does not uniquely fix the joint evolution or conditional future surface. Different local or stochastic volatility dynamics can agree today and imply different future smiles. Forward-start valuation and hedge behavior depend on those conditional dynamics, so I would examine model assumptions and out-of-sample scenario evidence.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Does a collection of marginal distributions uniquely determine their joint process?",
+        "What future information determines a forward-start payoff?"
+      ],
+      "explanation": "Calibration to today’s vanilla prices is necessary for some uses but insufficient to identify every dynamic claim.",
+      "remediation": "Describe a future conditional smile statistic that the two models could predict differently.",
+      "id": "ov-07-q3",
+      "skill_id": "ov-07",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-07-reasoning",
+      "retest_question_id": "ov-07-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh chain-rule check: fixed-strike IV changes by +0.001 decimal units per +1 spot unit. Decimal vega is 30. What is the surface-response contribution to total spot sensitivity alone?",
+      "answer": 0.03,
+      "absolute_tolerance": 1e-06,
+      "unit": "option-price units per spot unit",
+      "narrower_probes": [
+        "Which derivative converts an IV response into price response?",
+        "Are both volatility units decimal?"
+      ],
+      "explanation": "30×0.001=0.03. This is added to the partial spot delta, not substituted for it.",
+      "remediation": "Write partial delta and surface-response delta on separate lines.",
+      "id": "ov-07-q4",
+      "skill_id": "ov-07",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-07-recall",
+      "retest_question_id": "ov-07-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A vendor labels its surface “25-delta” without specifying spot delta, forward delta or premium-adjusted delta. Why is freezing those nodes during a spot shock underspecified?",
+      "rubric": [
+        {
+          "criterion": "Identifies that different delta definitions map a quoted node to different strikes.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains the implicit dependence of delta on volatility and carry.",
+          "points": 1
+        },
+        {
+          "criterion": "Requires option side, premium adjustment and forward/discount conventions.",
+          "points": 1
+        },
+        {
+          "criterion": "Avoids declaring sticky delta universally identical to sticky strike or moneyness.",
+          "points": 1
+        }
+      ],
+      "model_answer": "The same numerical delta can select different strikes under different conventions. Delta also depends on volatility and the forward/carry inputs, so recovering strike can require an implicit solve. I need the exact delta definition, option side and premium treatment before I can hold the correct nodes fixed and reprice an existing contract.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What inputs are required to convert a delta quote into strike?",
+        "Does subtracting a premium adjustment leave that mapping unchanged?"
+      ],
+      "explanation": "A coordinate label without its convention cannot define a reproducible surface scenario.",
+      "remediation": "Write the delta-to-strike equation for the selected convention before shocking it.",
+      "id": "ov-07-q5",
+      "skill_id": "ov-07",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-07-edge_case",
+      "retest_question_id": "ov-07-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a mentee how a price can move through delta, IV level, skew and event uncertainty at the same time. Explain why a single “vega-neutral” label is insufficient.",
+      "rubric": [
+        {
+          "criterion": "Separates direct spot effects from surface-response effects.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes parallel level, skew and maturity changes.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that event uncertainty and jumps need explicit scenarios.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses full repricing or reconciled attribution without double counting the surface response.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Spot changes the payoff value and may move the volatility surface. A level bump moves IV broadly; a skew change redistributes it across strikes, and an event changes uncertainty across expiries. A zero parallel vega does not cancel all those directions. I would define the joint shock, reprice once, and use a consistent attribution so a surface-induced IV change is not counted both inside total delta and again as an unrelated vega move.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which perturbation does the reported zero vega neutralize?",
+        "Could a surface adjustment already be included in the reported delta?"
+      ],
+      "explanation": "Scenario design and attribution conventions determine whether risk is explained or double counted.",
+      "remediation": "Compare a pure level shock, a skew twist and a joint spot/event shock.",
+      "id": "ov-07-q6",
+      "skill_id": "ov-07",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-07-teach_back",
+      "retest_question_id": "ov-07-q5"
+    },
+    {
+      "type": "numeric",
+      "prompt": "In a stated toy independent-event variance model, background variance rate is 0.04 per year, remaining time is 0.25 year, and event variance is 0.0025. What is total variance before the event?",
+      "answer": 0.0125,
+      "absolute_tolerance": 1e-06,
+      "unit": "total variance",
+      "narrower_probes": [
+        "What background variance accumulates over 0.25 year?",
+        "Does the one-time event variance get multiplied by the whole maturity again?"
+      ],
+      "explanation": "0.04×0.25+0.0025=0.0125. This is a toy return-variance decomposition, not an exact market IV identity.",
+      "remediation": "Keep annual variance rates separate from one-time variance amounts.",
+      "id": "ov-07-q7",
+      "skill_id": "ov-07",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-07-final",
+      "retest_question_id": "ov-07-q4"
+    },
+    {
+      "type": "multiple_choice",
+      "prompt": "A pricing model fits every calibration quote closely. Which claim is justified by that fact alone?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "The model predicts future smile dynamics correctly"
+        },
+        {
+          "id": "b",
+          "text": "The model has no implementation risk"
+        },
+        {
+          "id": "c",
+          "text": "Its prices fit those selected observations under the calibration setup"
+        }
+      ],
+      "correct_choice_id": "c",
+      "narrower_probes": [
+        "What data was the fit actually measured against?",
+        "Were future paths or unquoted instruments tested?"
+      ],
+      "explanation": "The fit supports a narrow statement about those observations; it does not validate every use.",
+      "remediation": "Separate fit, implementation verification, stress testing and use-case validation.",
+      "id": "ov-08-q1",
+      "skill_id": "ov-08",
+      "check_kind": "diagnostic",
+      "difficulty": 2,
+      "independent_group": "ov-08-diagnostic",
+      "retest_question_id": "ov-08-q2"
+    },
+    {
+      "type": "numeric",
+      "prompt": "At spot S−h, S and S+h with h=1, model values are 4.52, 5.00 and 5.54. What is the central finite-difference gamma?",
+      "answer": 0.06,
+      "absolute_tolerance": 1e-06,
+      "unit": "option-price units per squared spot unit",
+      "narrower_probes": [
+        "Which combination removes the constant and first-order terms?",
+        "What is the denominator h squared?"
+      ],
+      "explanation": "(5.54−2×5.00+4.52)/1²=0.06.",
+      "remediation": "Repeat with smaller and larger bumps to inspect numerical stability.",
+      "id": "ov-08-q2",
+      "skill_id": "ov-08",
+      "check_kind": "application",
+      "difficulty": 3,
+      "independent_group": "ov-08-application",
+      "retest_question_id": "ov-08-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A junior reports a delta hedge mismatch after comparing an analytic fixed-IV delta with bump-and-reprice using a moving surface. How would you diagnose this before changing the pricer?",
+      "rubric": [
+        {
+          "criterion": "Identifies the mismatched frozen-input and surface movement conventions.",
+          "points": 1
+        },
+        {
+          "criterion": "Reproduces both calculations with matched inputs and units.",
+          "points": 1
+        },
+        {
+          "criterion": "Checks position multipliers and bump-size stability.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses an independent benchmark before concluding the implementation is wrong.",
+          "points": 1
+        }
+      ],
+      "model_answer": "First I would document what each calculation holds fixed. A moving-surface bump includes an IV response that the fixed-IV derivative omits. I would align conventions, units and multipliers, compare across bump sizes, and use an independent simple case. Only a remaining discrepancy under matched definitions suggests a numerical or implementation issue.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Are both methods differentiating the same function of spot?",
+        "What happens if the bump calculation also freezes IV?"
+      ],
+      "explanation": "A reproducible disagreement starts with matching the mathematical question.",
+      "remediation": "Record a minimal input case and the full perturbation rule.",
+      "id": "ov-08-q3",
+      "skill_id": "ov-08",
+      "check_kind": "reasoning",
+      "difficulty": 4,
+      "independent_group": "ov-08-reasoning",
+      "retest_question_id": "ov-08-q6"
+    },
+    {
+      "type": "numeric",
+      "prompt": "Fresh reconciliation: option positions change by −75, the stock hedge changes by +40, and combined execution/funding costs are 5. What is net scenario P&L?",
+      "answer": -40,
+      "absolute_tolerance": 1e-06,
+      "unit": "currency units",
+      "narrower_probes": [
+        "What are the signed position changes?",
+        "Do the stated costs add to or subtract from portfolio value?"
+      ],
+      "explanation": "−75+40−5=−40.",
+      "remediation": "Reconcile position marks, stock and cash before interpreting a risk label.",
+      "id": "ov-08-q4",
+      "skill_id": "ov-08",
+      "check_kind": "recall",
+      "difficulty": 4,
+      "independent_group": "ov-08-recall",
+      "retest_question_id": "ov-08-q7"
+    },
+    {
+      "type": "short_response",
+      "prompt": "An American call is in the money just before an ex-dividend date. Why does “it is in the money” not by itself determine whether early exercise is appropriate?",
+      "rubric": [
+        {
+          "criterion": "Distinguishes intrinsic value from remaining option value.",
+          "points": 1
+        },
+        {
+          "criterion": "Considers dividend entitlement, financing and the value given up by exercise.",
+          "points": 1
+        },
+        {
+          "criterion": "Requires actual contract, timing and transaction details.",
+          "points": 1
+        },
+        {
+          "criterion": "Avoids asserting that every in-the-money American call should be exercised.",
+          "points": 1
+        }
+      ],
+      "model_answer": "Being in the money only identifies positive intrinsic value. Exercise gives up remaining optionality and changes financing and ownership cash flows. A dividend can alter the comparison, but I must evaluate the relevant continuation and exercise values under actual timing, contract and cost conventions. The intrinsic-value sign alone is insufficient.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What value is surrendered when the option is exercised?",
+        "Which ownership cash flow changes around the dividend date?"
+      ],
+      "explanation": "Exercise is a comparison of complete alternatives, not a test of one payoff sign.",
+      "remediation": "Draw dated cash flows for continuation and exercise under the actual specification.",
+      "id": "ov-08-q5",
+      "skill_id": "ov-08",
+      "check_kind": "edge_case",
+      "difficulty": 5,
+      "independent_group": "ov-08-edge_case",
+      "retest_question_id": "ov-08-q6"
+    },
+    {
+      "type": "short_response",
+      "prompt": "Teach a new quant how to defend a volatility model to a reviewer in five steps: inputs, pricing checks, sensitivities, dynamics and failure controls. Give a concrete test for each.",
+      "rubric": [
+        {
+          "criterion": "Verifies contract, quote timestamps and units.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses payoff/parity/bound or independent price tests.",
+          "points": 1
+        },
+        {
+          "criterion": "Checks Greeks with consistent independent perturbations.",
+          "points": 1
+        },
+        {
+          "criterion": "Tests surface dynamics or path-sensitive use separately from current calibration.",
+          "points": 1
+        },
+        {
+          "criterion": "Names stress, monitoring or escalation controls for model limitations.",
+          "points": 1
+        }
+      ],
+      "model_answer": "I would first reconcile contract and timestamped inputs. Then test payoff limits, appropriate bounds and independent prices. Next compare Greeks with matched bump-and-reprice checks across bump sizes. I would separately examine joint spot/surface scenarios and any path-dependent use. Finally I would monitor residuals, stale data and stress losses, and define when the model’s output must be reviewed or withheld.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which check could fail even if calibration error is tiny?",
+        "What measurable event would cause you to stop trusting the output?"
+      ],
+      "explanation": "A defensible model claim includes both supporting tests and conditions that could falsify it.",
+      "remediation": "Turn each claim into a reproducible test with a stated expected outcome.",
+      "id": "ov-08-q6",
+      "skill_id": "ov-08",
+      "check_kind": "teach_back",
+      "difficulty": 5,
+      "independent_group": "ov-08-teach_back",
+      "retest_question_id": "ov-08-q5"
+    },
+    {
+      "type": "short_response",
+      "prompt": "A book passes static surface checks and has near-zero delta and total vega. Explain three materially different ways it can still incur a loss, and specify a test that would expose each.",
+      "rubric": [
+        {
+          "criterion": "Identifies curvature or jump risk and a nonlinear spot scenario.",
+          "points": 1
+        },
+        {
+          "criterion": "Identifies skew, tenor or cross sensitivity and a nonparallel surface scenario.",
+          "points": 1
+        },
+        {
+          "criterion": "Identifies liquidity, funding, exercise or basis risk and a relevant operational/cash stress.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains that static consistency and local neutrality do not certify future outcomes.",
+          "points": 1
+        }
+      ],
+      "model_answer": "A large spot move can produce gamma or jump losses, so I would fully reprice gap scenarios. A skew or tenor twist can hurt despite zero total vega, so I would apply bucketed surface shocks and cross scenarios. Spread widening, funding or assignment can create cash losses or obligations, so I would stress executable hedge costs and settlement cash flows. Static consistency and selected local neutralities do not rule out these outcomes.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "Which risks are not measured by the two neutralized first derivatives?",
+        "What changes if the market cannot execute the intended hedge?"
+      ],
+      "explanation": "The final explanation must connect each residual risk to a concrete scenario or control.",
+      "remediation": "Make a risk-to-test table and identify assumptions shared by all tests.",
+      "id": "ov-08-q7",
+      "skill_id": "ov-08",
+      "check_kind": "final",
+      "difficulty": 4,
+      "independent_group": "ov-08-final",
+      "retest_question_id": "ov-08-q4"
+    },
+    {
+      "type": "short_response",
+      "prompt": "You mentor a new quant reviewing a synthetic European option book before an event. The current surface passes your stated static checks; the book is delta-neutral and has zero aggregate parallel vega. A colleague concludes that the book is safe because the model fits today’s quotes. Build a review that connects payoff and financing, replication assumptions, Greek units, discrete hedge P&L, surface coordinates and movement, event risk, and model validation. Propose at least three distinct scenarios and explain how you would reconcile and challenge the results. Do not recommend a trade; defend the analysis and its limits.",
+      "rubric": [
+        {
+          "criterion": "Separates contractual payoff, current value and funded position P&L with dates and multipliers.",
+          "points": 1
+        },
+        {
+          "criterion": "States the European pricing/replication assumptions and distinguishes risk-neutral valuation from physical forecasts.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains what delta and parallel-vega neutrality remove and what gamma, theta, cross and bucket risks remain.",
+          "points": 1
+        },
+        {
+          "criterion": "Uses consistent decimal/point volatility, rate and time units.",
+          "points": 1
+        },
+        {
+          "criterion": "Explains gamma-weighted discrete hedge P&L and records cash, costs and funding.",
+          "points": 1
+        },
+        {
+          "criterion": "Distinguishes static convexity/calendar checks from future surface dynamics and specifies coordinates.",
+          "points": 1
+        },
+        {
+          "criterion": "Defines at least three distinct scenarios, including a spot gap, nonparallel surface change and execution/funding stress.",
+          "points": 1
+        },
+        {
+          "criterion": "Discusses the event variance simplification and its limits without treating it as an exact market-IV identity.",
+          "points": 1
+        },
+        {
+          "criterion": "Reconciles full repricing against attribution and investigates residuals with independent checks.",
+          "points": 1
+        },
+        {
+          "criterion": "States evidence that would invalidate or limit the model-use claim and requires human review of the reasoning.",
+          "points": 1
+        }
+      ],
+      "model_answer": "I would first identify the contracts and dated cash flows, then verify quotes, carry, units, bounds and independent pricing cases. Replication is conditional on its assumptions and does not make a physical return forecast. Current delta and parallel-vega neutrality remove only specified local directions; gamma, theta, bucket vegas and cross effects remain. I would reprice a spot gap with a declared surface response, a skew/term-structure twist, and a widened-spread/funding stress, adding event-specific scenarios where warranted. Each scenario would use signed positions, multipliers and a self-financing hedge ledger. Static consistency constrains the current surface, while future conditional smile behavior requires separate assumptions and evidence. I would compare full P&L with a consistently defined attribution, investigate residuals, and document data, numerical and model-use limits. A mentor would review whether the argument and tests actually support each claim.",
+      "minimum_characters": 20,
+      "narrower_probes": [
+        "What does each claimed neutrality hold fixed, and which risk directions remain?",
+        "Which scenario or accounting discrepancy would falsify the colleague’s safety claim?"
+      ],
+      "explanation": "The integrative task asks for a connected argument with falsifiable checks; naming Greeks alone does not establish understanding.",
+      "remediation": "Return to the weakest subskill, solve a different example without the model answer, then explain how that result changes the review.",
+      "id": "ov-capstone",
+      "skill_id": "ov-08",
+      "check_kind": "final",
+      "difficulty": 5,
+      "independent_group": "ov-integrative-review",
+      "retest_question_id": "ov-08-q7"
+    }
+  ],
+  "integrative_question_id": "ov-capstone"
+}

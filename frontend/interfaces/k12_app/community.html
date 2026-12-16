@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Community materials · YOG Universe</title>
+  <link rel="stylesheet" href="/shared/shell.css">
+  <link rel="stylesheet" href="./k12.css">
+  <link rel="stylesheet" href="./community.css">
+</head>
+<body class="community-page">
+  <a class="school-skip" href="#community-main">Skip to community materials</a>
+  <header class="community-bar">
+    <a class="community-brand" href="/k12/">YOG Universe <span>School</span></a>
+    <a href="/k12/">Back to learning</a>
+  </header>
+  <main id="community-main" class="community-main">
+    <h1>Community materials</h1>
+    <p class="lede">Exchange lessons directly with another YOG Universe installation. A download sends the invitation key to the sender and reveals your network address to their service. <a href="/privacy">Privacy details</a>.</p>
+    <section class="school-card" aria-labelledby="receive-title">
+      <h2 id="receive-title">Use an invitation</h2>
+      <form id="receive">
+        <label for="invite">Invitation from the sender</label>
+        <textarea id="invite" rows="3" maxlength="4096" required autocomplete="off" spellcheck="false" placeholder="Paste the invitation here"></textarea>
+        <p id="peer-preview" aria-live="polite">Paste an invitation to see which installation you will contact.</p>
+        <button type="submit" class="school-primary" id="receive-button" disabled>Download shared lessons</button>
+        <p id="receive-status" role="status"></p>
+      </form>
+    </section>
+    <section class="school-card" aria-labelledby="library-title">
+      <h2 id="library-title">Saved on this device</h2>
+      <p>Open a pack to read it offline or download a text copy. People using this browser profile can see saved packs.</p>
+      <div id="packs"></div>
+      <p id="library-status" role="status"></p>
+    </section>
+    <section class="school-card" aria-labelledby="share-title">
+      <h2 id="share-title">Invite someone to your materials</h2>
+      <p>As the installation administrator, choose which grade materials to share. Your recipient needs a reachable address for this installation.</p>
+      <div id="owner-intro"><button type="button" id="owner-signin" class="school-secondary" disabled>Sign in as administrator</button></div>
+      <div id="owner-tools" hidden>
+        <form id="grant">
+          <label for="host-origin">Your installation’s HTTPS address</label>
+          <input id="host-origin" type="url" maxlength="256" placeholder="https://school.example.org" required>
+          <small>For a test on this computer, use its loopback address. An internet peer needs the HTTPS address configured by your operator.</small>
+          <label for="grant-name">Invitation name</label>
+          <input id="grant-name" maxlength="80" required placeholder="Saturday reading group">
+          <fieldset><legend>Grades to include</legend><div class="grade-checks" id="available-grades"></div></fieldset>
+          <details class="activity"><summary>Add a teaching activity (optional)</summary>
+            <label for="activity-title">Activity title</label><input id="activity-title" maxlength="120">
+            <label for="activity-body">Instructions for learners</label><textarea id="activity-body" rows="3" maxlength="2000"></textarea>
+            <small>Use teaching material you have permission to share. Invitees can save and forward it. Leave out student names, contact details, answers and school records.</small>
+          </details>
+          <p>Anyone holding this invitation can download the selected materials for seven days. You can revoke access sooner. Recipients keep copies already downloaded.</p>
+          <button type="submit" class="school-primary">Create invitation</button>
+        </form>
+        <div id="issued" hidden>
+          <label for="issued-invite">New invitation</label><textarea id="issued-invite" readonly rows="3" spellcheck="false"></textarea>
+          <p>Copy this invitation now and give it privately to your recipient.</p>
+          <button id="copy-invite" type="button" class="school-secondary">Copy invitation</button>
+        </div>
+        <h3>Your invitations</h3><div id="grants"></div>
+      </div>
+      <p id="owner-status" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="./community.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Set YOG_PEER_DOMAIN to the hostname assigned to this installation.
+{$YOG_PEER_DOMAIN} {
+	@materials {
+		path /v1/community/materials
+		method GET OPTIONS
+	}
+	handle @materials {
+		rewrite * /v1/community/materials
+		reverse_proxy 127.0.0.1:{$YOG_LOCAL_PORT:8765} {
+			header_up Host 127.0.0.1
+			header_up -Cookie
+		}
+	}
+	handle {
+		respond 404
+	}
+}

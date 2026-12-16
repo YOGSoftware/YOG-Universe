@@ -1,0 +1,1809 @@
+{
+  "id": "cqf",
+  "version": "1.0.0",
+  "title": "Quant apprenticeship: CQF-aligned foundations and model practice",
+  "description": "An original mentor-led bridge from mathematical preparation to pricing, risk, machine learning, rates, credit and a reproducible quant capstone.",
+  "scope": "Independent introductory-to-advanced bridge aligned at a broad-topic level with the CQF program structure checked on 2026-11-16. It is not official CQF teaching, an endorsed preparation product, a complete program syllabus, an examination bank, or a qualification. Explanations, examples and questions are original. The six broad reference areas are foundations; risk and return; equities and currencies; data science I; data science II; and fixed income and credit. External references are reading links, not reproduced course materials.",
+  "source_references": [
+    {
+      "id": "cqf-structure",
+      "title": "CQF official program structure: broad topic reference",
+      "url": "https://www.cqf.com/about-cqf/program-structure/cqf-qualification"
+    },
+    {
+      "id": "cqf-overview",
+      "title": "CQF official preparation and program overview",
+      "url": "https://www.cqf.com/about-cqf/program-structure/program-overview"
+    },
+    {
+      "id": "mit-finance",
+      "title": "MIT OpenCourseWare: Analytics of Finance, lecture-note index",
+      "url": "https://ocw.mit.edu/courses/15-450-analytics-of-finance-fall-2010/pages/lecture-notes/"
+    },
+    {
+      "id": "mit-stochastic",
+      "title": "MIT OpenCourseWare: Stochastic Calculus lecture",
+      "url": "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/resources/18642-lecture-24-version-2_mp4/"
+    },
+    {
+      "id": "sklearn-validation",
+      "title": "scikit-learn: leakage and evaluation pitfalls",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html"
+    },
+    {
+      "id": "sklearn-pca",
+      "title": "scikit-learn: principal component analysis",
+      "url": "https://scikit-learn.org/stable/modules/decomposition.html"
+    },
+    {
+      "id": "bis-cva",
+      "title": "BIS: credit valuation adjustment framework",
+      "url": "https://www.bis.org/committees/bcbs/basel-framework/standard/mar/50/inforce/2023-01-01/published/2020-03-27"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "cqf-01",
+      "order": 1,
+      "title": "Math preparation: vectors, gradients and constrained decisions",
+      "stage": "Preparation",
+      "prerequisites": [
+        "stats-03"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Label matrix dimensions and financial units.",
+        "Solve and verify a convex quadratic by hand.",
+        "Explain why constraints and conditioning matter."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-01-kp1",
+          "title": "Translate a financial question into vectors and matrices",
+          "explanation": "A vector stores quantities with an agreed order and unit: holdings, expected returns, or factor exposures. A matrix maps one set of quantities to another. If each column of B describes a tradable instrument’s factor exposure, Bh gives the portfolio exposure for holdings h. Start by writing row and column labels; a dimensionally valid multiplication can still be economically wrong when labels or currencies are mixed.",
+          "formula": "Portfolio exposure = B h; dot product x^T y = sum_i x_i y_i.",
+          "assumptions": [
+            "Rows and columns use a documented, consistent order.",
+            "Units and valuation times are consistent.",
+            "Linear exposure is a local approximation when instruments are nonlinear."
+          ],
+          "common_mistake": "Treating hedge units as portfolio weights that must sum to one, or multiplying arrays whose asset order differs.",
+          "check_yourself": "For a 3-factor by 5-instrument exposure matrix, what is the shape of a holdings vector and of the resulting exposure?"
+        },
+        {
+          "id": "cqf-01-kp2",
+          "title": "Use gradients and curvature to solve an optimization problem",
+          "explanation": "The gradient reports local changes in an objective; a zero gradient is only a candidate optimum. For a symmetric positive-definite quadratic, the Hessian is positive in every nonzero direction, so the stationary point is the unique unconstrained minimum. This provides a small problem that can be solved analytically before trusting a numerical optimizer.",
+          "formula": "f(x)=0.5 x^T A x - b^T x; gradient=A x-b; Hessian=A; optimum solves A x=b.",
+          "assumptions": [
+            "A is symmetric positive definite.",
+            "This is an unconstrained differentiable problem.",
+            "The numeric solve is sufficiently well conditioned."
+          ],
+          "common_mistake": "Declaring every zero-gradient point a minimum without checking curvature or constraints.",
+          "check_yourself": "Why can adding a long-only constraint change the answer even if A is positive definite?"
+        },
+        {
+          "id": "cqf-01-kp3",
+          "title": "Treat constraints and conditioning as part of the model",
+          "explanation": "A hedge can fit a target exposure yet require impractical positions. Bounds, funding limits, transaction costs and near-collinear instruments change the useful solution. A nearly singular matrix makes small input changes produce large position changes. Compare solutions under input perturbations and check feasibility explicitly; a solver’s success flag is not an economic validation.",
+          "formula": "Constrained example: minimize ||B h-target||^2 + lambda ||h||^2, subject to holding limits.",
+          "assumptions": [
+            "Penalty strength and constraints are specified before evaluating a held-out result.",
+            "Every constraint represents a documented business limit."
+          ],
+          "common_mistake": "Using an explicit matrix inverse and reporting many decimal places despite severe input sensitivity.",
+          "check_yourself": "If a one-basis-point input change reverses a hedge position, what diagnostics would you run?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Minimize f(x)=0.5 x^T A x-b^T x with A=diag(2,4) and b=(2,8). There are no constraints.",
+        "steps": [
+          "Write gradient=(2x1-2,4x2-8).",
+          "Set both components to zero: x1=1 and x2=2.",
+          "A has positive eigenvalues 2 and 4, so this stationary point is the unique global minimum.",
+          "Evaluate f=0.5(2*1^2+4*2^2)-(2*1+8*2)=9-18=-9."
+        ],
+        "answer": "x=(1,2); minimum objective=-9.",
+        "interpretation": "The answer is an optimizer output, not an investment recommendation. A holding bound such as x2<=1 would require solving a different problem."
+      },
+      "questions": [
+        {
+          "id": "cqf-01-q1",
+          "type": "numeric",
+          "prompt": "For f(x)=0.5*4*x^2-8*x, what is the gradient at x=1?",
+          "answer": -4,
+          "absolute_tolerance": 1e-09,
+          "unit": "objective units per x",
+          "knowledge_point_ids": [
+            "cqf-01-kp2"
+          ],
+          "hint": "Differentiate before substituting.",
+          "explanation": "The derivative is 4x-8; at x=1 it is -4. A negative gradient means a small increase in x reduces f here.",
+          "remediation": "Differentiate x^2 as 2x; do not substitute x=1 into f itself."
+        },
+        {
+          "id": "cqf-01-q2",
+          "type": "multiple_choice",
+          "prompt": "B has 3 rows for factors and 5 columns for instruments. Which input produces a 3-factor portfolio exposure?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "A 5-element holdings column vector."
+            },
+            {
+              "id": "b",
+              "text": "A 3-element holdings vector."
+            },
+            {
+              "id": "c",
+              "text": "A 5-by-5 covariance matrix alone."
+            }
+          ],
+          "correct_choice_id": "a",
+          "knowledge_point_ids": [
+            "cqf-01-kp1"
+          ],
+          "hint": "Follow the inner dimensions of matrix multiplication.",
+          "explanation": "A 3x5 matrix times a 5x1 vector gives a 3x1 exposure vector.",
+          "remediation": "Write dimensions beside B and h before doing arithmetic."
+        },
+        {
+          "id": "cqf-01-q3",
+          "type": "short_response",
+          "prompt": "An exposure-matching optimizer returns very large offsetting positions. Give a mentor a three-part validation plan.",
+          "rubric": [
+            {
+              "criterion": "Check matrix conditioning or collinearity and perturb inputs.",
+              "points": 1
+            },
+            {
+              "criterion": "Apply and verify position, funding or cost constraints.",
+              "points": 1
+            },
+            {
+              "criterion": "Compare an independently calculated residual and a simpler benchmark.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would inspect singular values and input sensitivity, add documented holding/funding limits and trading costs, and independently recompute exposures against a simpler hedge. An exact residual alone does not make the hedge implementable.",
+          "knowledge_point_ids": [
+            "cqf-01-kp3"
+          ],
+          "hint": "Separate numerical stability, feasibility and economic usefulness.",
+          "explanation": "Offsetting positions can hide instability, cost and leverage even when modeled exposures cancel.",
+          "remediation": "Start with the smallest two-instrument case and explain each constraint in units."
+        }
+      ],
+      "mentor_prompt": "Show the labeled arrays, the analytic solution, one constrained alternative and a sensitivity table. Explain every number without relying on the optimizer log.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-overview",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-02",
+      "order": 2,
+      "title": "Stochastic foundations: Brownian motion, Itô and price dynamics",
+      "stage": "Stochastic foundations",
+      "prerequisites": [
+        "cqf-01",
+        "stats-04"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Scale Brownian shocks correctly.",
+        "Explain the origin of the Itô curvature term.",
+        "Distinguish log-return expectation, price expectation and probability measure."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-02-kp1",
+          "title": "Scale Brownian uncertainty with the square root of time",
+          "explanation": "Standard Brownian motion has independent normal increments with zero mean and variance equal to elapsed time. Consequently, a Brownian shock over four times as long has twice the standard deviation, not four times. The time unit belongs in every parameter: an annualized diffusion coefficient cannot be used with a day count unless the day count is converted to years.",
+          "formula": "W(t+dt)-W(t) ~ Normal(0,dt); standard deviation of sigma*DeltaW = sigma*sqrt(dt).",
+          "assumptions": [
+            "Standard Brownian motion is the chosen model.",
+            "Time and volatility use consistent units.",
+            "Independence applies to nonoverlapping Brownian increments, not necessarily observed market returns."
+          ],
+          "common_mistake": "Scaling volatility linearly with time or assuming real financial returns are exactly Gaussian.",
+          "check_yourself": "With an annualized diffusion coefficient 0.2, what is the shock standard deviation over one quarter?"
+        },
+        {
+          "id": "cqf-02-kp2",
+          "title": "Understand why Itô’s correction survives",
+          "explanation": "Brownian paths have nonzero quadratic variation. In a second-order expansion, squared Brownian increments contribute at order dt, so a curvature term remains even as the time step shrinks. This differs from ordinary smooth-path calculus. For a process with drift a and diffusion b, a curved function gains a drift contribution of one half its second derivative times b squared.",
+          "formula": "If dX=a dt+b dW, then df=(f_t+a f_x+0.5 b^2 f_xx)dt+b f_x dW.",
+          "assumptions": [
+            "f is sufficiently smooth, typically once differentiable in time and twice in state.",
+            "The stochastic differential equation admits the required solution and integrability."
+          ],
+          "common_mistake": "Applying the ordinary chain rule to log(S) and dropping the curvature correction.",
+          "check_yourself": "For f(x)=x^2 and dX=dW, identify the deterministic dt term in df."
+        },
+        {
+          "id": "cqf-02-kp3",
+          "title": "Separate the average price from the average log return",
+          "explanation": "Under geometric Brownian motion, log price is normal and price is lognormal. The log drift is mu minus half the variance rate, while the expected price grows at mu. Thus exponentiating the expected log price gives the median price, not the expected price. Keep the physical drift used for forecasting distinct from the pricing drift used under a risk-neutral measure.",
+          "formula": "dS/S=mu dt+sigma dW; log(S_T/S_0)=(mu-0.5 sigma^2)T+sigma W_T; E[S_T]=S_0 exp(mu T).",
+          "assumptions": [
+            "mu and sigma are constant in this example.",
+            "No jumps, dividends or transaction costs are modeled.",
+            "The expectation uses the stated probability measure."
+          ],
+          "common_mistake": "Equating E[exp(X)] with exp(E[X]) or silently replacing a physical drift with a risk-neutral one.",
+          "check_yourself": "Why is the expected price above the median when sigma is positive?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Under physical-measure GBM, S0=100, mu=0.08 per year, sigma=0.20 per square-root year and T=0.25 years. Find the log-return mean and standard deviation, median price and expected price.",
+        "steps": [
+          "Compute log-return mean=(0.08-0.5*0.20^2)*0.25=0.015.",
+          "Compute log-return variance=0.20^2*0.25=0.01, so standard deviation=0.10.",
+          "Median price=100*exp(0.015)=101.511306.",
+          "Expected price=100*exp(0.08*0.25)=102.020134."
+        ],
+        "answer": "Log-return mean=0.015, standard deviation=0.10; median price≈101.5113 and expected price≈102.0201.",
+        "interpretation": "These are model outputs under a physical-measure assumption, not risk-neutral option prices or empirical guarantees."
+      },
+      "questions": [
+        {
+          "id": "cqf-02-q1",
+          "type": "numeric",
+          "prompt": "A GBM log-price diffusion coefficient is 0.30 per square-root year. What is the standard deviation of its diffusion contribution over T=4 years? Answer as a decimal.",
+          "answer": 0.6,
+          "absolute_tolerance": 1e-09,
+          "unit": "log-return units",
+          "knowledge_point_ids": [
+            "cqf-02-kp1"
+          ],
+          "hint": "Multiply sigma by sqrt(T).",
+          "explanation": "0.30*sqrt(4)=0.60. Variance grows to 0.36; standard deviation is its square root.",
+          "remediation": "Write variance=sigma^2*T first, then take the square root."
+        },
+        {
+          "id": "cqf-02-q2",
+          "type": "multiple_choice",
+          "prompt": "For X=W and f(X)=X^2, which differential follows from Itô’s formula?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "df=2W dW only."
+            },
+            {
+              "id": "b",
+              "text": "df=dt+2W dW."
+            },
+            {
+              "id": "c",
+              "text": "df=2dt+W dW."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-02-kp2"
+          ],
+          "hint": "The second derivative of x^2 is 2.",
+          "explanation": "The correction is 0.5*2*(dW)^2=dt, giving df=dt+2W dW.",
+          "remediation": "Compute the first and second derivatives separately."
+        },
+        {
+          "id": "cqf-02-q3",
+          "type": "short_response",
+          "prompt": "A colleague forecasts a GBM price by exponentiating the mean log return and labels it the expected price. Explain the error and correct it.",
+          "rubric": [
+            {
+              "criterion": "Identify the exponentiated mean log price as the median under GBM.",
+              "points": 1
+            },
+            {
+              "criterion": "Use E[S_T]=S0*exp(mu*T) for constant parameters.",
+              "points": 1
+            },
+            {
+              "criterion": "State that the probability measure and model assumptions must be specified.",
+              "points": 1
+            }
+          ],
+          "model_answer": "For this lognormal model, exponentiating the log-return mean gives the median. The expected price is S0 exp(mu T), which is larger for positive volatility. I would state whether mu is a physical forecast drift or a risk-neutral pricing drift and would not mix the two.",
+          "knowledge_point_ids": [
+            "cqf-02-kp3"
+          ],
+          "hint": "A nonlinear transformation does not commute with expectation.",
+          "explanation": "The variance term is responsible for the difference between the lognormal mean and median.",
+          "remediation": "Compare the two numbers in the worked example and locate the missing half-variance term."
+        }
+      ],
+      "mentor_prompt": "Simulate several short Brownian paths, compare sample increment variance with elapsed time, and explain the Itô correction verbally before coding GBM.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-stochastic",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-03",
+      "order": 3,
+      "title": "Risk and return: covariance, allocation and adverse tails",
+      "stage": "Risk and return",
+      "prerequisites": [
+        "cqf-01",
+        "stats-03",
+        "stats-04"
+      ],
+      "estimated_minutes": 70,
+      "objectives": [
+        "Calculate portfolio moments with covariance.",
+        "Recognize estimation risk in optimized portfolios.",
+        "Explain quantile risk, tail severity and stress tests."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-03-kp1",
+          "title": "Aggregate portfolio risk through covariance",
+          "explanation": "Portfolio expected return is a weighted average, but portfolio variance includes cross-products. Covariance captures how two return deviations move together; correlation rescales it by the two volatilities. Diversification changes variance because the cross-product can be smaller than the perfect-correlation case. All means and covariances must refer to the same horizon and return convention.",
+          "formula": "E[R_p]=w^T mu; Var(R_p)=w^T Sigma w; Cov(R_i,R_j)=rho_ij sigma_i sigma_j.",
+          "assumptions": [
+            "Weights are fixed over the modeled return period.",
+            "Return moments exist and use a common horizon.",
+            "Estimated covariance may differ from future covariance."
+          ],
+          "common_mistake": "Averaging volatilities directly or omitting the factor of two in a two-asset covariance term.",
+          "check_yourself": "If correlation increases while weights and individual volatilities stay fixed and positive, what happens to portfolio variance?"
+        },
+        {
+          "id": "cqf-03-kp2",
+          "title": "Use optimization as a sensitivity analysis, not a truth machine",
+          "explanation": "Mean-variance allocation balances expected return against covariance-based risk. Forecast means are often noisy, and matrix inversion can amplify that noise. A constrained, regularized solution should be compared with a simple allocation such as equal weights. Evaluate uncertainty in the inputs and the cost of moving from current to desired holdings.",
+          "formula": "Illustrative objective: maximize w^T mu-(gamma/2)w^T Sigma w, subject to documented constraints.",
+          "assumptions": [
+            "Risk aversion gamma is positive.",
+            "The covariance matrix is positive semidefinite.",
+            "Mean-variance preferences are a modeling choice, not a complete description of tail risk."
+          ],
+          "common_mistake": "Calling the in-sample optimized allocation optimal for the future without testing input sensitivity.",
+          "check_yourself": "Why might equal weights outperform an estimated mean-variance portfolio out of sample?"
+        },
+        {
+          "id": "cqf-03-kp3",
+          "title": "Separate a loss quantile from tail severity and stress scenarios",
+          "explanation": "Value at Risk is a loss quantile, not a maximum possible loss. Expected Shortfall summarizes the adverse tail beyond the chosen probability level, with a careful definition at discrete probability masses. Both depend on horizon, model and data. Volatility clustering and changing correlations can invalidate a stationary normal approximation; stress scenarios add questions that a fitted quantile may miss.",
+          "formula": "VaR_alpha(L)=inf{l:P(L<=l)>=alpha}; ES_alpha=(1/(1-alpha))*integral_alpha^1 VaR_u(L) du.",
+          "assumptions": [
+            "Loss is defined with a clear sign and horizon.",
+            "The probability distribution and confidence level are documented.",
+            "Tail estimates require more evidence than a central-moment estimate."
+          ],
+          "common_mistake": "Interpreting 99% VaR as a worst-case loss or treating a historical calm period as a complete stress model.",
+          "check_yourself": "Can two portfolios have the same VaR but different Expected Shortfall? Explain how."
+        }
+      ],
+      "worked_example": {
+        "prompt": "A fixed 50/50 portfolio has annual expected returns 6% and 10%, annual volatilities 20% and 30%, and correlation 0.20. Calculate its expected return and annual volatility.",
+        "steps": [
+          "Expected return=0.5*0.06+0.5*0.10=0.08.",
+          "Covariance=0.20*0.20*0.30=0.012.",
+          "Variance=0.5^2*0.20^2+0.5^2*0.30^2+2*0.5*0.5*0.012=0.0385.",
+          "Volatility=sqrt(0.0385)=0.196214169."
+        ],
+        "answer": "Expected return=8%; annual volatility≈19.6214%.",
+        "interpretation": "Averaging the two volatilities would give 25%, which ignores diversification. The estimated 19.62% is conditional on the assumed covariance remaining relevant."
+      },
+      "questions": [
+        {
+          "id": "cqf-03-q1",
+          "type": "numeric",
+          "prompt": "For two equally weighted assets with volatility 0.10 each and zero correlation over the same horizon, what is portfolio variance?",
+          "answer": 0.005,
+          "absolute_tolerance": 1e-09,
+          "unit": "return-squared units",
+          "knowledge_point_ids": [
+            "cqf-03-kp1"
+          ],
+          "hint": "Use both squared-weight variance terms.",
+          "explanation": "0.25*0.10^2+0.25*0.10^2=0.005. The corresponding volatility is about 0.07071.",
+          "remediation": "Do not report standard deviation when the question asks for variance."
+        },
+        {
+          "id": "cqf-03-q2",
+          "type": "multiple_choice",
+          "prompt": "Which is the strongest reason to compare an estimated mean-variance portfolio with equal weights?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Equal weights are always optimal."
+            },
+            {
+              "id": "b",
+              "text": "Estimated inputs can be noisy and the optimizer can amplify their errors."
+            },
+            {
+              "id": "c",
+              "text": "Optimization removes all model risk."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-03-kp2"
+          ],
+          "hint": "Distinguish optimization of assumed inputs from accuracy of those inputs.",
+          "explanation": "A benchmark exposes whether complexity adds out-of-sample value after costs and estimation uncertainty.",
+          "remediation": "Perturb expected returns slightly and observe how weights move."
+        },
+        {
+          "id": "cqf-03-q3",
+          "type": "short_response",
+          "prompt": "A report states: “Our one-day 99% VaR is 2 million, so we cannot lose more than 2 million in a day.” Correct it and propose two additional risk checks.",
+          "rubric": [
+            {
+              "criterion": "Explain that VaR is a modeled quantile, not a loss bound.",
+              "points": 1
+            },
+            {
+              "criterion": "Request an Expected Shortfall or other tail-severity analysis.",
+              "points": 1
+            },
+            {
+              "criterion": "Request stress scenarios, with assumptions and changing dependence considered.",
+              "points": 1
+            }
+          ],
+          "model_answer": "Under the model, 2 million is a one-day 99% loss quantile, not a maximum. I would estimate tail severity such as Expected Shortfall and run explicit liquidity/correlation/volatility stress scenarios, stating uncertainty and the possibility of model failure.",
+          "knowledge_point_ids": [
+            "cqf-03-kp3"
+          ],
+          "hint": "Ask what the remaining 1% of the distribution can contain.",
+          "explanation": "Quantiles locate a boundary but do not describe all losses beyond it.",
+          "remediation": "Draw two tails with the same 99th percentile and different extreme losses."
+        }
+      ],
+      "mentor_prompt": "Deliver a covariance calculation, one input-perturbation experiment and a plain-language explanation of a tail-risk report. State horizon and loss sign on every chart.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-04",
+      "order": 4,
+      "title": "No-arbitrage pricing: build a binomial hedge",
+      "stage": "Derivative pricing",
+      "prerequisites": [
+        "cqf-01",
+        "stats-02"
+      ],
+      "estimated_minutes": 70,
+      "objectives": [
+        "Test the one-period no-arbitrage condition.",
+        "Distinguish risk-neutral probabilities from forecasts.",
+        "Replicate a derivative and reconcile its price."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-04-kp1",
+          "title": "Establish no-arbitrage before assigning a price",
+          "explanation": "A one-period stock has up and down states. If its gross risk-free growth factor lies strictly between the down and up multipliers, the model admits a positive risk-neutral probability and no immediate stock/bond arbitrage. A derivative price is then pinned down when the two traded assets replicate both payoff states. This is a conditional result within the simplified market, not an assertion that every real claim is perfectly hedgeable.",
+          "formula": "No-arbitrage condition: d<R<u, where R=1+r for the single period.",
+          "assumptions": [
+            "The model has two states, one stock and a risk-free asset.",
+            "Borrowing, lending and stock trading are frictionless at the stated rates.",
+            "Short positions required by replication are feasible."
+          ],
+          "common_mistake": "Inserting a negative risk-neutral probability instead of investigating a violated no-arbitrage condition.",
+          "check_yourself": "What trade becomes possible if the stock rises by more than the risk-free asset even in its down state?"
+        },
+        {
+          "id": "cqf-04-kp2",
+          "title": "Price using replication-implied probabilities",
+          "explanation": "The risk-neutral probability makes the discounted traded stock a martingale. It is a pricing device obtained from traded prices, not a forecast of the up-state frequency. Once that probability is fixed, discount the expected payoff under it. The real-world expected stock return is unnecessary for this complete two-state replication calculation.",
+          "formula": "q=(R-d)/(u-d); V0=[q Vu+(1-q)Vd]/R.",
+          "assumptions": [
+            "d<R<u and u is not equal to d.",
+            "The derivative pays only at the end of this one-period model.",
+            "No dividends or intermediate cash flows occur in the example."
+          ],
+          "common_mistake": "Using a historical up-frequency to price a replicable option while discounting at the risk-free rate.",
+          "check_yourself": "Can q differ from the real-world probability of an up move? Why?"
+        },
+        {
+          "id": "cqf-04-kp3",
+          "title": "Check the price with a hedge in both states",
+          "explanation": "A replication portfolio is a stronger explanation than a price formula alone. Choose a stock position so that its payoff difference matches the derivative’s up-minus-down difference. Then choose the bond position to match either state. Verify the other state explicitly. The current cost of that hedge must equal the derivative price under the model’s no-arbitrage assumptions.",
+          "formula": "Delta=(Vu-Vd)/(S0*u-S0*d); B0=(Vd-Delta*S0*d)/R; V0=Delta*S0+B0.",
+          "assumptions": [
+            "Payoff differences are measured in the same currency and contract units.",
+            "The same hedge positions are held through the single period."
+          ],
+          "common_mistake": "Confusing a negative bond position with a negative option value; the bond may finance part of the stock hedge.",
+          "check_yourself": "What does a negative B0 mean economically?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "S0=100, u=1.20, d=0.90, one-period risk-free return=5%, and a European call has strike 100. Price and replicate one call on one share.",
+        "steps": [
+          "Check 0.90<1.05<1.20. The call pays 20 in the up state and 0 in the down state.",
+          "q=(1.05-0.90)/(1.20-0.90)=0.5. Price=(0.5*20+0.5*0)/1.05=9.5238095.",
+          "Delta=20/(120-90)=2/3 shares. B0=(0-(2/3)*90)/1.05=-57.142857.",
+          "Initial hedge cost=(2/3)*100-57.142857=9.523810. At expiry the bond owes 60, so hedge payoffs are 80-60=20 and 60-60=0."
+        ],
+        "answer": "Call price≈9.52381; hedge holds 2/3 share and borrows≈57.14286.",
+        "interpretation": "No historical probability is needed. The hedge supports the price only under the specified two-state, frictionless assumptions."
+      },
+      "questions": [
+        {
+          "id": "cqf-04-q1",
+          "type": "numeric",
+          "prompt": "In a one-period model with u=1.25, d=0.875 and R=1.00, what is the risk-neutral up probability?",
+          "answer": 0.3333333333333333,
+          "absolute_tolerance": 1e-06,
+          "unit": "probability",
+          "knowledge_point_ids": [
+            "cqf-04-kp2"
+          ],
+          "hint": "Make expected stock growth equal R.",
+          "explanation": "q=(1-0.875)/(1.25-0.875)=0.125/0.375=1/3.",
+          "remediation": "Use gross R=1.00, not the net interest rate zero, in the numerator."
+        },
+        {
+          "id": "cqf-04-q2",
+          "type": "multiple_choice",
+          "prompt": "Let d and u be the stock down/up gross multipliers and R the risk-free gross growth factor in a frictionless one-period two-state model. Which inputs satisfy strict no-arbitrage?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "d=0.9, R=1.05, u=1.2."
+            },
+            {
+              "id": "b",
+              "text": "d=1.1, R=1.05, u=1.2."
+            },
+            {
+              "id": "c",
+              "text": "d=0.9, R=1.25, u=1.2."
+            }
+          ],
+          "correct_choice_id": "a",
+          "knowledge_point_ids": [
+            "cqf-04-kp1"
+          ],
+          "hint": "R must lie between the two stock multipliers.",
+          "explanation": "Only the first set satisfies d<R<u. The other sets create a dominance opportunity in the idealized stock/bond model.",
+          "remediation": "Order d, R and u on a number line before calculating q."
+        },
+        {
+          "id": "cqf-04-q3",
+          "type": "short_response",
+          "prompt": "A one-period call pays 20 when the stock ends at 120 and 0 when it ends at 90. A hedge holds 2/3 share and borrows 57.142857 at 5% for the period, so its terminal debt is 60. Explain why both terminal hedge payoffs must be checked and interpret the negative bond holding.",
+          "rubric": [
+            {
+              "criterion": "Check the hedge equals the option payoff in both states.",
+              "points": 1
+            },
+            {
+              "criterion": "Identify negative bond holdings as borrowing.",
+              "points": 1
+            },
+            {
+              "criterion": "Connect identical state payoffs to equal initial prices under the model assumptions.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The hedge must deliver 20 in the up state and 0 in the down state; matching only one state leaves risk. B0<0 represents borrowing to help buy the shares. With identical payoffs in both states and frictionless trading, a different option price would create an arbitrage.",
+          "knowledge_point_ids": [
+            "cqf-04-kp3"
+          ],
+          "hint": "Separate initial financing from terminal payoff matching.",
+          "explanation": "Replication pins down price because the entire state-dependent payoff is matched.",
+          "remediation": "Build a two-row table with stock payoff, debt repayment and option payoff."
+        }
+      ],
+      "mentor_prompt": "Submit the two-state payoff table and explain the pricing probability to a colleague who mistakes it for a forecast.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-05",
+      "order": 5,
+      "title": "Equity options: model price, Greeks and volatility quotes",
+      "stage": "Derivative pricing",
+      "prerequisites": [
+        "cqf-02",
+        "cqf-04"
+      ],
+      "estimated_minutes": 80,
+      "objectives": [
+        "Interpret the inputs and assumptions behind a European option formula.",
+        "Use delta and gamma with consistent units.",
+        "Explain why implied volatility is not a guaranteed forecast."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-05-kp1",
+          "title": "Read a Black–Scholes value as a conditional model result",
+          "explanation": "For a European call on a non-dividend-paying stock, the Black–Scholes formula implements a continuous-time replication argument. Its inputs describe price, strike, time, interest rate and volatility under specific assumptions. The formula’s absence of the stock’s physical expected return reflects hedging and no-arbitrage, not a claim that expected return never matters in finance.",
+          "formula": "C=S N(d1)-K exp(-rT)N(d2); d1=[ln(S/K)+(r+0.5 sigma^2)T]/(sigma sqrt(T)); d2=d1-sigma sqrt(T).",
+          "assumptions": [
+            "European exercise, no dividends, constant r and sigma.",
+            "Continuous frictionless hedging, lognormal stock dynamics and no jumps.",
+            "T>0, S>0, K>0 and sigma>0 for the displayed formula."
+          ],
+          "common_mistake": "Treating the formula as a universal fair value for American exercise, jumps or transaction-cost-heavy hedging.",
+          "check_yourself": "Which formula input changes if remaining maturity halves while every quoted market price stays unchanged?"
+        },
+        {
+          "id": "cqf-05-kp2",
+          "title": "Use Greeks with units and an error budget",
+          "explanation": "Delta is the local price sensitivity to the underlying; gamma describes how delta changes. A second-order approximation can improve a small-move estimate but does not include volatility, time or rate changes unless their terms are added. A position Greek also requires multiplying by contracts and contract size. State whether vega is per unit volatility or per percentage point.",
+          "formula": "For a small underlying change h: DeltaC≈Delta*h+0.5*Gamma*h^2, holding other inputs fixed.",
+          "assumptions": [
+            "The price is sufficiently smooth near the starting inputs.",
+            "The underlying move is small enough for a local Taylor approximation.",
+            "Units and contract multipliers are explicit."
+          ],
+          "common_mistake": "Applying delta alone to a large move, or forgetting that gamma has inverse-price units.",
+          "check_yourself": "Why does a positive gamma contribution have the same sign for small upward and downward moves?"
+        },
+        {
+          "id": "cqf-05-kp3",
+          "title": "Distinguish an implied volatility quote from a physical forecast",
+          "explanation": "Implied volatility is the volatility input that makes a specified pricing formula match a market option price. It packages market prices and model conventions into a quote; it is not automatically the future realized volatility. A smile or term structure indicates that one constant-volatility model cannot match all quotes at once. Compare hedge performance and sensitivities, not only fitting error.",
+          "formula": "Solve C_BS(sigma_imp)=C_market within the model’s feasible price range.",
+          "assumptions": [
+            "Contract terms and pricing conventions match the market quote.",
+            "The numerical inversion is bracketed and checked for convergence.",
+            "Liquidity and bid–ask effects can affect the quote."
+          ],
+          "common_mistake": "Comparing implied and realized volatility without matching horizon, sampling convention or risk-neutral versus physical interpretation.",
+          "check_yourself": "Can two options on the same stock imply different volatilities? What does that tell you?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Price a non-dividend-paying European call with S=K=100, continuously compounded r=0.05, sigma=0.20 and T=1 year. Calculate delta and gamma.",
+        "steps": [
+          "d1=[ln(1)+(0.05+0.5*0.20^2)]/0.20=0.35; d2=0.15.",
+          "N(0.35)=0.63683065 and N(0.15)=0.55961769.",
+          "C=100*0.63683065-100*exp(-0.05)*0.55961769=10.45058357.",
+          "Delta=N(d1)=0.63683065. Gamma=normal_density(0.35)/(100*0.20)=0.01876202 per price unit."
+        ],
+        "answer": "Call≈10.45058; delta≈0.636831 shares per one-share option; gamma≈0.018762 per price unit.",
+        "interpretation": "These sensitivities are local and conditional on the formula. A real hedge also encounters discrete trading, changing volatility and transaction costs."
+      },
+      "questions": [
+        {
+          "id": "cqf-05-q1",
+          "type": "numeric",
+          "prompt": "An option has delta=0.60 and gamma=0.02 per price unit. With other inputs held fixed, approximate its price change for a +5 underlying move using delta and gamma.",
+          "answer": 3.25,
+          "absolute_tolerance": 1e-09,
+          "unit": "price units",
+          "knowledge_point_ids": [
+            "cqf-05-kp2"
+          ],
+          "hint": "Include one half in the quadratic term.",
+          "explanation": "0.60*5+0.5*0.02*5^2=3+0.25=3.25. It remains a local approximation.",
+          "remediation": "Compute linear and quadratic contributions in separate columns."
+        },
+        {
+          "id": "cqf-05-q2",
+          "type": "multiple_choice",
+          "prompt": "Which contract and assumptions are directly covered by the non-dividend-paying European-call Black–Scholes formula?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "A European call with no dividends and constant model volatility."
+            },
+            {
+              "id": "b",
+              "text": "An American put with arbitrary exercise behavior and transaction costs."
+            },
+            {
+              "id": "c",
+              "text": "A defaultable option with an unspecified payoff at counterparty failure."
+            }
+          ],
+          "correct_choice_id": "a",
+          "knowledge_point_ids": [
+            "cqf-05-kp1"
+          ],
+          "hint": "Compare the contract and market assumptions, not merely the word option.",
+          "explanation": "The displayed expression is for the specified European, non-dividend contract. Other features require an appropriate model or adjustment.",
+          "remediation": "List contract terms before choosing a pricing formula."
+        },
+        {
+          "id": "cqf-05-q3",
+          "type": "short_response",
+          "prompt": "A one-year option has implied volatility 25%. A colleague says the next year’s realized volatility must therefore be 25%. Respond and propose a fair comparison.",
+          "rubric": [
+            {
+              "criterion": "Explain that implied volatility inverts a pricing model and is not a realized outcome guarantee.",
+              "points": 1
+            },
+            {
+              "criterion": "Distinguish pricing-measure information from a physical forecast.",
+              "points": 1
+            },
+            {
+              "criterion": "Match horizon/conventions and evaluate uncertainty, bid–ask and out-of-sample realized outcomes.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The 25% number is a model input matching a market price, not a promise about the physical future. I would compare a documented one-year realized-volatility estimator with the same horizon, account for quote conventions and bid–ask, and evaluate forecast errors over genuinely held-out periods.",
+          "knowledge_point_ids": [
+            "cqf-05-kp3"
+          ],
+          "hint": "A quote, a forecast and a realized statistic answer different questions.",
+          "explanation": "Volatility risk premia, model mismatch and sampling noise can separate implied and realized quantities.",
+          "remediation": "Write definitions of both numbers, including the probability measure and time window."
+        }
+      ],
+      "mentor_prompt": "Build a tiny pricing worksheet, validate put–call parity and finite-difference Greeks, then explain one model assumption that a market smile calls into question.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-06",
+      "order": 6,
+      "title": "Numerical pricing: Monte Carlo, grids and verification",
+      "stage": "Implementation",
+      "prerequisites": [
+        "cqf-02",
+        "cqf-05",
+        "stats-06",
+        "stats-11"
+      ],
+      "estimated_minutes": 80,
+      "objectives": [
+        "Compute a Monte Carlo standard error.",
+        "Identify the scope of a finite-difference stability condition.",
+        "Design a convergence and benchmark check."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-06-kp1",
+          "title": "Report Monte Carlo uncertainty with the price",
+          "explanation": "A Monte Carlo price averages discounted payoffs generated under a specified pricing model. If the simulated draws are independent and have finite variance, the standard error is the payoff sample standard deviation divided by the square root of the number of draws. This measures sampling uncertainty conditional on the model, not model error. Correlated variance-reduction draws require a matching variance calculation.",
+          "formula": "Vhat=mean(Y_i), Y_i=discounted payoff; estimated SE=s_Y/sqrt(n).",
+          "assumptions": [
+            "Payoff samples are independent for the simple SE formula.",
+            "The discounted-payoff variance is finite.",
+            "The simulation follows the intended pricing measure and contract."
+          ],
+          "common_mistake": "Reporting a narrow Monte Carlo confidence interval as proof the financial model is correct.",
+          "check_yourself": "How many times more independent draws are needed to halve the standard error?"
+        },
+        {
+          "id": "cqf-06-kp2",
+          "title": "Respect discretization and stability in a PDE scheme",
+          "explanation": "Finite differences replace derivatives by grid operations. For the heat equation with a simple explicit time update, the time step must be small enough relative to the square of the spatial step. A grid that looks smooth can still be unstable or biased. Financial PDEs also require payoff, boundary and coordinate choices consistent with the contract.",
+          "formula": "For u_t=alpha*u_xx: u_j^{n+1}=u_j^n+lambda*(u_{j-1}^n-2u_j^n+u_{j+1}^n), lambda=alpha*dt/dx^2; this simple scheme requires 0<=lambda<=0.5.",
+          "assumptions": [
+            "Uniform grid and the displayed one-dimensional explicit diffusion scheme.",
+            "Boundary and initial conditions are supplied.",
+            "The quoted stability bound is not a universal condition for all pricing PDE schemes."
+          ],
+          "common_mistake": "Halving dx while leaving dt unchanged and assuming stability is preserved.",
+          "check_yourself": "If dx is halved, how must dt change to preserve lambda?"
+        },
+        {
+          "id": "cqf-06-kp3",
+          "title": "Use independent benchmarks and convergence checks",
+          "explanation": "Separate sampling error, discretization error and model error. Increasing Monte Carlo paths reduces only the first; refining a time grid addresses one source of the second. A useful test suite compares a simple analytic price, checks limiting cases and verifies that refinement behaves as expected. A fixed random seed supports reproducibility but cannot establish accuracy by itself.",
+          "formula": "Error decomposition concept: numerical estimate - target = sampling error + discretization bias, conditional on the chosen model.",
+          "assumptions": [
+            "The benchmark solves the same contract and model.",
+            "Grid/path refinements are evaluated without silently changing inputs."
+          ],
+          "common_mistake": "Matching one number by tuning a seed or a grid and calling the implementation validated.",
+          "check_yourself": "What would you test if more simulation paths reduce reported SE but leave a persistent gap to an analytic benchmark?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A simulation produces 6,400 independent discounted payoffs with sample mean 8.40 and sample standard deviation 16.00. Estimate the standard error and an approximate 95% normal interval for the model price.",
+        "steps": [
+          "sqrt(6400)=80, so SE=16/80=0.20.",
+          "Use an approximate normal multiplier 1.96: margin=1.96*0.20=0.392.",
+          "The interval is [8.40-0.392,8.40+0.392]=[8.008,8.792].",
+          "With 25,600 comparable independent draws, the expected SE is about 16/160=0.10, assuming similar payoff variance."
+        ],
+        "answer": "SE=0.20; approximate 95% interval=[8.008,8.792].",
+        "interpretation": "The interval covers simulation sampling uncertainty under the model and CLT approximation; it excludes calibration, discretization and model uncertainty."
+      },
+      "questions": [
+        {
+          "id": "cqf-06-q1",
+          "type": "numeric",
+          "prompt": "Independent discounted payoffs have sample standard deviation 12 and n=10,000. What is the estimated Monte Carlo standard error?",
+          "answer": 0.12,
+          "absolute_tolerance": 1e-09,
+          "unit": "price units",
+          "knowledge_point_ids": [
+            "cqf-06-kp1"
+          ],
+          "hint": "The denominator is sqrt(n), not n.",
+          "explanation": "12/sqrt(10000)=12/100=0.12.",
+          "remediation": "Distinguish the dispersion of individual payoffs from uncertainty in their average."
+        },
+        {
+          "id": "cqf-06-q2",
+          "type": "multiple_choice",
+          "prompt": "For the uniform-grid explicit heat-equation update u_j_new=u_j+lambda*(u_left-2*u_j+u_right), lambda=alpha*dt/dx^2=0.60. Which response is appropriate under this scheme’s diffusion stability condition?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Accept it because more grid points always increase accuracy."
+            },
+            {
+              "id": "b",
+              "text": "Reduce dt or alter the scheme; the stated stability bound is violated."
+            },
+            {
+              "id": "c",
+              "text": "Increase dt to speed convergence."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-06-kp2"
+          ],
+          "hint": "Apply the condition to this specific scheme.",
+          "explanation": "0.60 exceeds 0.50. Reducing dt lowers lambda; an implicit scheme would have its own properties to analyze.",
+          "remediation": "Calculate lambda after every change to dt or dx."
+        },
+        {
+          "id": "cqf-06-q3",
+          "type": "short_response",
+          "prompt": "Your Monte Carlo estimate remains 0.5 above the analytic price while its SE falls from 0.2 to 0.02. Give a three-step investigation.",
+          "rubric": [
+            {
+              "criterion": "Confirm identical contract, discounting, probability measure and parameters.",
+              "points": 1
+            },
+            {
+              "criterion": "Investigate discretization bias with time-step refinement or an exact transition where available.",
+              "points": 1
+            },
+            {
+              "criterion": "Check implementation independently and avoid selecting a favorable seed.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would reconcile inputs and payoff/discount conventions, refine the simulation time step or compare exact transitions, and independently test the payoff and random-draw implementation. Smaller sampling error makes a systematic discrepancy easier to detect; it does not remove it.",
+          "knowledge_point_ids": [
+            "cqf-06-kp3"
+          ],
+          "hint": "More paths cannot fix every kind of error.",
+          "explanation": "Persistent discrepancies can expose bias, mismatched contracts or bugs rather than ordinary sampling noise.",
+          "remediation": "Build a table varying path count and time step separately."
+        }
+      ],
+      "mentor_prompt": "Submit a reproducible benchmark table with price, SE, time step, path count and runtime. Explain what each refinement can and cannot fix.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-07",
+      "order": 7,
+      "title": "Machine learning I: labels, regularization and useful predictions",
+      "stage": "Data science",
+      "prerequisites": [
+        "cqf-01",
+        "stats-08",
+        "stats-09"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Define a time-correct prediction target.",
+        "Calculate a ridge coefficient under a stated loss convention.",
+        "Distinguish prediction quality, ranking and calibration."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-07-kp1",
+          "title": "Define the prediction target at the decision timestamp",
+          "explanation": "Supervised learning maps features known at a decision time to a later label. The target must match the decision: a future return, default event or volatility measure. Record when every feature became available, including reporting delays and revisions. An impressive fitted relationship is unusable if a required feature arrives after the trade or risk decision.",
+          "formula": "Training pairs: (X_t available at time t, y_{t+h} observed later); fit a loss L(y, f(X)).",
+          "assumptions": [
+            "Feature availability times and label horizons are recorded.",
+            "Training observations correspond to the intended prediction population.",
+            "The target and evaluation metric are specified before final test evaluation."
+          ],
+          "common_mistake": "Treating an economic period-end date as the public release timestamp of a financial statement.",
+          "check_yourself": "Could yesterday’s revised macroeconomic value have been known yesterday? What metadata do you need?"
+        },
+        {
+          "id": "cqf-07-kp2",
+          "title": "Understand shrinkage before adding model complexity",
+          "explanation": "Ridge regression adds a squared-coefficient penalty to the fitting loss. The penalty can stabilize noisy estimates, especially with correlated features, but introduces bias. Its value depends on feature scaling and the loss convention. Keep a simple baseline and tune the penalty using training/validation data, never the final holdout.",
+          "formula": "For centered one-feature data and loss sum_i(y_i-beta*x_i)^2+lambda*beta^2, beta_hat=(sum x_i*y_i)/(sum x_i^2+lambda).",
+          "assumptions": [
+            "The displayed formula uses centered data with no fitted intercept.",
+            "lambda>=0 and feature units/scaling are fixed.",
+            "The penalty convention is the stated sum-of-squares convention."
+          ],
+          "common_mistake": "Comparing penalty numbers across software with different normalizations or fitting a scaler on the test set.",
+          "check_yourself": "What happens to the coefficient as lambda grows while the data stay fixed?"
+        },
+        {
+          "id": "cqf-07-kp3",
+          "title": "Compare model families with calibration and cost-aware metrics",
+          "explanation": "Linear models, trees and kernels encode different shapes and regularization choices. A larger model is useful only if the extra flexibility improves a properly separated evaluation. For probability predictions, ranking and probability calibration are distinct: an accurate ranking does not guarantee that a predicted 0.8 corresponds to an 80% event frequency. Assess the metric that the downstream decision actually uses.",
+          "formula": "Example probability score: Brier score=(1/n)*sum_i(p_i-y_i)^2 for binary labels.",
+          "assumptions": [
+            "Probabilities are between zero and one and labels are encoded consistently.",
+            "Model selection uses validation data distinct from the final test.",
+            "Costs and decision thresholds are defined separately from raw accuracy."
+          ],
+          "common_mistake": "Selecting a classifier solely by accuracy on an imbalanced target, or treating a score as a calibrated probability.",
+          "check_yourself": "Why can a rare-default model achieve high accuracy while being useless for identifying defaults?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Centered observations are x=(-1,0,1) and y=(-1.5,0,1.5). Fit a no-intercept ridge model with loss sum(y-beta*x)^2+lambda*beta^2 and lambda=1. Predict at x=2.",
+        "steps": [
+          "Compute sum(x*y)=1.5+0+1.5=3 and sum(x^2)=1+0+1=2.",
+          "Ridge coefficient=3/(2+1)=1.",
+          "The fitted prediction at x=2 is 2.",
+          "The unpenalized coefficient would be 3/2=1.5 and its prediction 3; this comparison illustrates shrinkage, not proof the penalized prediction is more accurate."
+        ],
+        "answer": "Ridge coefficient=1; prediction at x=2 is 2.",
+        "interpretation": "The numerical penalty is meaningful only under this loss and scaling convention. Its suitability needs independent validation."
+      },
+      "questions": [
+        {
+          "id": "cqf-07-q1",
+          "type": "numeric",
+          "prompt": "Centered data have x=(-1,0,1) and y=(-1.5,0,1.5). For the no-intercept loss sum(y-beta*x)^2+lambda*beta^2 with lambda=2, what is beta_hat?",
+          "answer": 0.75,
+          "absolute_tolerance": 1e-09,
+          "unit": "label units per feature unit",
+          "knowledge_point_ids": [
+            "cqf-07-kp2"
+          ],
+          "hint": "Compute sum(x*y) and sum(x^2), then add lambda to the denominator.",
+          "explanation": "beta=3/(2+2)=0.75.",
+          "remediation": "Recompute X^T y and X^T X before changing lambda."
+        },
+        {
+          "id": "cqf-07-q2",
+          "type": "multiple_choice",
+          "prompt": "A model ranks defaults well but assigns probabilities near 0.9 to a group that defaults only 0.3 of the time. Which concern is most direct?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Probability calibration is poor."
+            },
+            {
+              "id": "b",
+              "text": "Ranking is mathematically impossible."
+            },
+            {
+              "id": "c",
+              "text": "All classification thresholds are equally useful."
+            }
+          ],
+          "correct_choice_id": "a",
+          "knowledge_point_ids": [
+            "cqf-07-kp3"
+          ],
+          "hint": "Ordering and frequency agreement are different properties.",
+          "explanation": "The probability magnitude is inconsistent with the observed event frequency, even if the ordering is useful.",
+          "remediation": "Compare calibration by probability bin in addition to ranking metrics."
+        },
+        {
+          "id": "cqf-07-q3",
+          "type": "short_response",
+          "prompt": "Design a next-month default prediction target using financial statements released after quarter end. Specify the timing controls.",
+          "rubric": [
+            {
+              "criterion": "Define the prediction timestamp, label horizon and event.",
+              "points": 1
+            },
+            {
+              "criterion": "Use actual release/availability timestamps rather than only period-end dates.",
+              "points": 1
+            },
+            {
+              "criterion": "Exclude revisions or information unavailable at prediction time and split evaluation chronologically.",
+              "points": 1
+            }
+          ],
+          "model_answer": "At each month-end I would predict a defined default event over the following month. Features would use the most recently available statement as of that decision timestamp, respecting release delays and vintages. I would not backfill later revisions, and I would evaluate on later months.",
+          "knowledge_point_ids": [
+            "cqf-07-kp1"
+          ],
+          "hint": "Build an as-of table with event time, release time and decision time.",
+          "explanation": "Temporal availability is part of the model specification, not a cleanup step.",
+          "remediation": "Write one concrete timestamp example that would create a leak if joined by period end."
+        }
+      ],
+      "mentor_prompt": "Give your mentor a target definition, an as-of feature table, a simple baseline and one regularized model. Explain why each feature was available when the prediction was made.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "sklearn-validation",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-08",
+      "order": 8,
+      "title": "Machine learning II: temporal validation, latent factors and sequential decisions",
+      "stage": "Data science",
+      "prerequisites": [
+        "cqf-07",
+        "stats-10",
+        "stats-12"
+      ],
+      "estimated_minutes": 80,
+      "objectives": [
+        "Explain a time-correct validation pipeline.",
+        "Calculate and interpret PCA explained variance.",
+        "Critique a learned policy and its simulator."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-08-kp1",
+          "title": "Evaluate chronological predictions without letting the future teach the past",
+          "explanation": "For a forecast, training must respect the information available before the validation period. Preprocessing, feature selection and hyperparameter selection belong inside the training process. If labels overlap in time, removing overlapping observations or adding an appropriate gap may be needed. A generic random split does not reproduce this decision sequence.",
+          "formula": "At each evaluation origin t: fit transforms/model on permitted past data, then predict the held-out future interval.",
+          "assumptions": [
+            "The task is a forward-looking time-ordered prediction.",
+            "The gap reflects actual label/feature overlap, rather than an arbitrary universal number.",
+            "The final holdout is reserved until model choices are fixed."
+          ],
+          "common_mistake": "Fitting normalization or PCA on all observations before a time split, or repeatedly tuning to the final test.",
+          "check_yourself": "If a five-day label crosses the validation boundary, which training examples may contain validation-period outcomes?"
+        },
+        {
+          "id": "cqf-08-kp2",
+          "title": "Use unsupervised factors without confusing variance with predictive information",
+          "explanation": "PCA summarizes directions of large sample variance after centering. Its result depends on scaling: variables measured in large units can dominate a covariance-based PCA. High explained variance means a component retains dispersion in the fitted data, not that it predicts returns or corresponds to an economic cause. Fit the transformation on permitted training observations and inspect stability.",
+          "formula": "Explained variance ratio for component j=lambda_j/sum_k lambda_k, using covariance eigenvalues.",
+          "assumptions": [
+            "Data are centered and the scaling choice is documented.",
+            "Eigenvalues are nonnegative apart from negligible numerical artifacts.",
+            "Training-only preprocessing is used for predictive evaluation."
+          ],
+          "common_mistake": "Labeling an unsupervised component a profitable signal because it explains much variance.",
+          "check_yourself": "Would converting one feature from dollars to cents change an unscaled covariance PCA?"
+        },
+        {
+          "id": "cqf-08-kp3",
+          "title": "Keep deep learning and reinforcement learning accountable to a baseline",
+          "explanation": "Neural networks can represent nonlinear functions; reinforcement learning studies sequential decisions under a reward and transition model. Neither removes the need for clean data or realistic evaluation. For a trading-like simulator, costs, action limits and information timing belong in the environment. A policy that exploits a simulator shortcut may fail outside it, so compare simple policies and test sensitivity to environment assumptions.",
+          "formula": "Illustrative discounted objective: E[sum_t gamma^t r_t], with 0<=gamma<1; define each reward and cost explicitly.",
+          "assumptions": [
+            "The state contains only available information.",
+            "The reward and simulator match the intended decision problem well enough for the claimed use.",
+            "Evaluation episodes are separate from training and selection."
+          ],
+          "common_mistake": "Calling a high training reward evidence of a deployable policy while ignoring costs or simulator leakage.",
+          "check_yourself": "What trivial behavior might a policy learn if turnover costs are accidentally omitted?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A centered two-feature training covariance matrix is diag(4,1). Retain one principal component. What fraction of training variance is retained, and what can you conclude about future return prediction?",
+        "steps": [
+          "The eigenvalues are 4 and 1; total variance is 5.",
+          "The first component points along the first feature axis and retains 4/5=0.8 of the training variance.",
+          "Retaining 80% of variance says nothing by itself about correlation with a future return label.",
+          "Fit the transformation only on the training window and evaluate downstream predictions on a later window."
+        ],
+        "answer": "The first component retains 80% of training variance; no predictive-performance conclusion follows from that ratio alone.",
+        "interpretation": "The example uses unscaled covariance PCA. Standardizing features would change the covariance and potentially the component ordering."
+      },
+      "questions": [
+        {
+          "id": "cqf-08-q1",
+          "type": "numeric",
+          "prompt": "A PCA covariance matrix has eigenvalues 9, 3 and 1. What fraction of total variance do the first two components retain?",
+          "answer": 0.9230769230769231,
+          "absolute_tolerance": 1e-06,
+          "unit": "fraction",
+          "knowledge_point_ids": [
+            "cqf-08-kp2"
+          ],
+          "hint": "Add retained eigenvalues and divide by the sum of all eigenvalues.",
+          "explanation": "(9+3)/(9+3+1)=12/13≈0.923077.",
+          "remediation": "Do not divide by the number of components."
+        },
+        {
+          "id": "cqf-08-q2",
+          "type": "multiple_choice",
+          "prompt": "Which preprocessing procedure is valid for a chronological forecast evaluation?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Fit PCA on the complete series, then split."
+            },
+            {
+              "id": "b",
+              "text": "Fit PCA on the training window, then transform the validation window with that fitted transformation."
+            },
+            {
+              "id": "c",
+              "text": "Choose PCA components using the final test score repeatedly."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-08-kp1"
+          ],
+          "hint": "A transformation can learn from data even without labels.",
+          "explanation": "Training-only fitting keeps future distribution information out of the fitted pipeline.",
+          "remediation": "Treat each preprocessing estimator as a learned model with its own fit boundary."
+        },
+        {
+          "id": "cqf-08-q3",
+          "type": "short_response",
+          "prompt": "An RL policy has excellent simulator returns. Propose three checks before treating that result as useful evidence.",
+          "rubric": [
+            {
+              "criterion": "Check information timing, realistic costs and action constraints in the environment.",
+              "points": 1
+            },
+            {
+              "criterion": "Evaluate separate episodes/regimes and compare simple benchmark policies.",
+              "points": 1
+            },
+            {
+              "criterion": "Stress simulator assumptions and inspect what behavior actually drives reward.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would audit state timing and the reward/cost implementation, test genuinely held-out episodes against simple policies, and vary execution and market assumptions. I would inspect actions for simulator exploits; training reward alone is insufficient.",
+          "knowledge_point_ids": [
+            "cqf-08-kp3"
+          ],
+          "hint": "Ask whether the policy learned finance or a loophole in the environment.",
+          "explanation": "A policy is optimized for its simulated objective, including any implementation mistake.",
+          "remediation": "Write an adversarial scenario where an omitted cost or future variable creates unrealistic success."
+        }
+      ],
+      "mentor_prompt": "Deliver a time-split diagram, a PCA stability check and a one-page simulator audit. Explain the limits of each claimed result.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "sklearn-validation",
+        "sklearn-pca"
+      ]
+    },
+    {
+      "id": "cqf-09",
+      "order": 9,
+      "title": "Fixed income: discount curves, forward rates and short-rate dynamics",
+      "stage": "Rates and credit",
+      "prerequisites": [
+        "cqf-02",
+        "cqf-06"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Derive a forward rate from discount factors.",
+        "Interpret a mean-reverting short-rate process.",
+        "Separate curve fit from dynamics and valuation risk."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-09-kp1",
+          "title": "Build rates from discount factors and explicit conventions",
+          "explanation": "A discount factor D(0,T) is today’s value of one unit paid at T under the specified curve. A forward rate relates discount factors over an interval; its numerical value depends on the compounding and day-count convention. Start with cash flows and discount factors before choosing a quoted rate. Mixing annual, continuous and simple conventions creates avoidable pricing errors.",
+          "formula": "For a one-year interval with annual effective compounding: 1+f(1,2)=D(0,1)/D(0,2). Continuous zero rate: z(T)=-ln(D(0,T))/T.",
+          "assumptions": [
+            "The two discount factors use a consistent currency, collateral/curve convention and valuation date.",
+            "The interval is exactly one year for the displayed effective-rate formula.",
+            "Default-free discounting is assumed in the arithmetic example."
+          ],
+          "common_mistake": "Subtracting discount factors and calling the result a forward rate, or mixing day counts silently.",
+          "check_yourself": "Why does a one-year forward rate use a ratio of discount factors rather than their difference?"
+        },
+        {
+          "id": "cqf-09-kp2",
+          "title": "Distinguish a short-rate model from a deterministic curve",
+          "explanation": "A short-rate model describes uncertain future instantaneous rates, not just today’s curve. In a mean-reverting Gaussian model, the conditional mean moves toward a long-run level. Parameters depend on the chosen measure: a risk-neutral calibration supports pricing, while physical estimates address forecasts. A Gaussian short-rate model can produce negative rates and must be assessed accordingly.",
+          "formula": "Vasicek form: dr=a(theta-r)dt+sigma dW; E[r_T|r_0]=theta+(r_0-theta)exp(-aT).",
+          "assumptions": [
+            "a>0 with constant parameters for the displayed conditional mean.",
+            "The measure is stated.",
+            "The simple Gaussian model has unbounded rate support."
+          ],
+          "common_mistake": "Treating a risk-neutral mean-reversion parameter as an automatically valid physical forecasting parameter.",
+          "check_yourself": "If r0 is below theta, in which direction does the conditional mean move as time passes?"
+        },
+        {
+          "id": "cqf-09-kp3",
+          "title": "Validate curve calibration and rate sensitivities separately",
+          "explanation": "A curve or model may fit today’s instruments yet price other claims differently. Interpolation, extrapolation, collateral conventions and dynamics matter. Validate repricing of calibration instruments, held-out contracts and sensitivities to curve shocks. A good fit is necessary for some uses but does not identify the correct future dynamics or remove model risk.",
+          "formula": "Repricing residual_i = model_price_i - observed_price_i; sensitivity is price change per specified curve shock.",
+          "assumptions": [
+            "Instrument cash flows and market conventions are correctly represented.",
+            "Calibration and validation instruments are distinguished.",
+            "Shock size and quote units are explicit."
+          ],
+          "common_mistake": "Using a tiny in-sample curve error as evidence that all interest-rate derivatives are correctly modeled.",
+          "check_yourself": "What new information does a held-out option provide beyond fitting zero-coupon bond prices?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A consistent default-free curve has D(0,1)=0.96 and D(0,2)=0.90. Find the annual effective forward rate for year two, the PV of 100 paid at year two and the two-year continuously compounded zero rate.",
+        "steps": [
+          "Forward gross growth=0.96/0.90=1.066666667.",
+          "The one-year effective forward rate is 0.066666667, or 6.6667%.",
+          "PV of the year-two payment=100*0.90=90.",
+          "Two-year continuous zero rate=-ln(0.90)/2=0.052680258, or 5.2680% per year."
+        ],
+        "answer": "Forward rate≈6.6667%; PV=90; two-year continuous zero rate≈5.2680% per year.",
+        "interpretation": "The forward and zero rate differ because they describe different intervals and compounding conventions; neither is automatically a forecast of a future observed rate."
+      },
+      "questions": [
+        {
+          "id": "cqf-09-q1",
+          "type": "numeric",
+          "prompt": "With D(0,1)=0.97 and D(0,2)=0.92, find the annual effective forward rate for the one-year interval from year one to year two. Answer as a decimal.",
+          "answer": 0.05434782608695654,
+          "absolute_tolerance": 1e-06,
+          "unit": "annual effective rate",
+          "knowledge_point_ids": [
+            "cqf-09-kp1"
+          ],
+          "hint": "Divide the earlier discount factor by the later one and subtract one.",
+          "explanation": "0.97/0.92-1≈0.054347826, or 5.4348%.",
+          "remediation": "Keep the discount factors in the correct ratio; the opposite ratio represents discounting, not growth."
+        },
+        {
+          "id": "cqf-09-q2",
+          "type": "multiple_choice",
+          "prompt": "Which statement about the Gaussian Vasicek short-rate model is correct?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "It guarantees rates remain positive."
+            },
+            {
+              "id": "b",
+              "text": "Its parameters can be used interchangeably under physical and pricing measures."
+            },
+            {
+              "id": "c",
+              "text": "It mean-reverts when a>0 but can produce negative rates."
+            }
+          ],
+          "correct_choice_id": "c",
+          "knowledge_point_ids": [
+            "cqf-09-kp2"
+          ],
+          "hint": "Normal distributions are not restricted to positive values.",
+          "explanation": "The linear mean-reverting drift does not impose a positivity boundary. Measure-specific parameters must be distinguished.",
+          "remediation": "Write the model’s state support and probability measure next to its equation."
+        },
+        {
+          "id": "cqf-09-q3",
+          "type": "short_response",
+          "prompt": "A model reprices every calibration bond almost exactly. Explain why this is not enough to approve its valuation of a long-dated rate option.",
+          "rubric": [
+            {
+              "criterion": "Distinguish today’s curve fit from the model’s future rate dynamics.",
+              "points": 1
+            },
+            {
+              "criterion": "Check option-relevant volatility/dependence and extrapolation assumptions.",
+              "points": 1
+            },
+            {
+              "criterion": "Propose held-out option/benchmark and sensitivity validation.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The bond fit constrains today’s discounted cash flows, not all future rate dynamics. I would examine volatility, dependence and extrapolation assumptions, compare held-out option prices or independent benchmarks, and test sensitivities and stresses relevant to the long-dated payoff.",
+          "knowledge_point_ids": [
+            "cqf-09-kp3"
+          ],
+          "hint": "Different dynamics can share the same initial term structure.",
+          "explanation": "A calibration error metric covers only the instruments and features included in calibration.",
+          "remediation": "Describe two models that fit the same curve but imply different future-rate distributions."
+        }
+      ],
+      "mentor_prompt": "Build a cash-flow/discount-factor table with conventions, check one forward relation, and compare curve-fit evidence with evidence for a dynamic rate model.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-10",
+      "order": 10,
+      "title": "Credit: survival, counterparty exposure and CVA",
+      "stage": "Rates and credit",
+      "prerequisites": [
+        "cqf-09",
+        "stats-02",
+        "stats-03"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Convert constant intensity into survival/default probabilities.",
+        "Calculate a transparent one-interval CVA approximation.",
+        "Explain when dependence invalidates a factorized loss estimate."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-10-kp1",
+          "title": "Translate default timing into survival probabilities",
+          "explanation": "A default probability describes an event over a horizon; a hazard rate describes instantaneous default intensity conditional on survival. Under constant intensity lambda, survival decays exponentially. Physical default probabilities used for forecasting and pricing-measure default probabilities inferred from market prices are different objects and should not be silently interchanged.",
+          "formula": "Constant intensity: P(tau>T)=exp(-lambda*T); P(tau<=T)=1-exp(-lambda*T).",
+          "assumptions": [
+            "Constant nonnegative intensity over the stated horizon.",
+            "The probability measure and treatment of recovery are specified.",
+            "The simple model does not by itself capture dependence on other risk factors."
+          ],
+          "common_mistake": "Using lambda*T as an exact multi-year default probability or inserting historical PD into a pricing formula without justification.",
+          "check_yourself": "Why is 1-exp(-lambda*T) bounded by one while lambda*T need not be?"
+        },
+        {
+          "id": "cqf-10-kp2",
+          "title": "Approximate unilateral CVA with exposure, default risk and recovery",
+          "explanation": "Unilateral CVA represents the reduction from a default-free derivative value due to counterparty default while treating the institution itself as default-free. A basic interval approximation discounts expected positive exposure times marginal default probability and loss given default. Multiplying separate expectations requires assumptions about dependence and timing; it is a teaching approximation, not a complete production model.",
+          "formula": "Under a simple independence/timing approximation: CVA≈sum_i DF_i * EE_i * LGD * marginal_PD_i.",
+          "assumptions": [
+            "Unilateral treatment: own default is ignored.",
+            "Exposure and default are independent in the simplified product example.",
+            "EE is positive exposure after the stated netting/collateral assumptions; PD increments are non-overlapping.",
+            "Inputs use a consistent pricing measure for valuation."
+          ],
+          "common_mistake": "Using cumulative PD in every interval and double-counting default probability, or using signed exposure instead of positive exposure.",
+          "check_yourself": "What is wrong with summing one-year cumulative PD and two-year cumulative PD as if they were separate default intervals?"
+        },
+        {
+          "id": "cqf-10-kp3",
+          "title": "Inspect wrong-way risk, collateral and model boundaries",
+          "explanation": "Exposure can rise precisely when a counterparty becomes more likely to default. Then an unconditional exposure times an unconditional default probability can miss the dependence. Netting and collateral reduce some exposures but introduce timing, legal and margin-period assumptions. Document those terms and stress joint scenarios rather than assuming collateral makes counterparty risk disappear.",
+          "formula": "Conceptual loss: E[DF_tau * LGD * positive_exposure_at_default * 1{tau<=T}].",
+          "assumptions": [
+            "Exposure at default respects enforceable netting and the modeled collateral process.",
+            "Default/exposure dependence and margin delays are considered."
+          ],
+          "common_mistake": "Assuming independence by default or treating posted collateral as permanently available without liquidation and timing analysis.",
+          "check_yourself": "How could a counterparty’s own stock used as collateral create a wrong-way-risk concern?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "For one future interval, assume pricing-measure marginal default probability 2%, expected positive exposure 1,000,000, LGD=60% and discount factor 0.98. Assume exposure/default independence and ignore own default. Approximate CVA.",
+        "steps": [
+          "Check that 2% is the marginal default probability for this single interval, not a cumulative amount reused across intervals.",
+          "Undiscounted expected loss=1,000,000*0.02*0.60=12,000.",
+          "Discounted loss=12,000*0.98=11,760.",
+          "State the independence, netting/collateral and unilateral assumptions beside the result."
+        ],
+        "answer": "Approximate unilateral CVA=11,760 currency units.",
+        "interpretation": "This is a simplified expected-loss calculation. Wrong-way risk or different exposure timing can require a joint simulation rather than multiplying independent averages."
+      },
+      "questions": [
+        {
+          "id": "cqf-10-q1",
+          "type": "numeric",
+          "prompt": "Use the one-interval unilateral CVA approximation DF*EE*marginal_PD*LGD, assuming exposure/default independence and ignoring own default. EE=5,000,000, marginal PD=0.01, LGD=0.60 and DF=0.95. What is CVA?",
+          "answer": 28500,
+          "absolute_tolerance": 0.01,
+          "unit": "currency units",
+          "knowledge_point_ids": [
+            "cqf-10-kp2"
+          ],
+          "hint": "Multiply the exposure, probability, loss fraction and discount factor.",
+          "explanation": "5,000,000*0.01*0.60*0.95=28,500.",
+          "remediation": "Convert percentages to decimals and identify marginal rather than cumulative PD."
+        },
+        {
+          "id": "cqf-10-q2",
+          "type": "multiple_choice",
+          "prompt": "With a constant annual intensity lambda=0.02, which expression is the exact two-year default probability in this model?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "0.04 exactly."
+            },
+            {
+              "id": "b",
+              "text": "1-exp(-0.04)."
+            },
+            {
+              "id": "c",
+              "text": "exp(-0.04)."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-10-kp1"
+          ],
+          "hint": "Default probability is one minus survival.",
+          "explanation": "Survival is exp(-lambda*T); 0.04 is only the small-probability approximation, and exp(-0.04) is survival.",
+          "remediation": "Write survival first, then take its complement."
+        },
+        {
+          "id": "cqf-10-q3",
+          "type": "short_response",
+          "prompt": "A counterparty is most likely to fail in scenarios where the bank’s positive exposure to it is largest. Why may EE*PD understate risk, and what would you investigate?",
+          "rubric": [
+            {
+              "criterion": "Identify adverse dependence between exposure and default as wrong-way risk.",
+              "points": 1
+            },
+            {
+              "criterion": "Explain that separate unconditional averages omit this dependence.",
+              "points": 1
+            },
+            {
+              "criterion": "Propose joint stress/simulation and collateral/netting/timing checks.",
+              "points": 1
+            }
+          ],
+          "model_answer": "This is wrong-way risk: default and large positive exposure occur together. Multiplying separate unconditional EE and PD can miss that joint concentration. I would investigate joint scenarios or simulation, legally enforceable netting, collateral quality and margin/liquidation delays.",
+          "knowledge_point_ids": [
+            "cqf-10-kp3"
+          ],
+          "hint": "Ask what exposure looks like conditional on default.",
+          "explanation": "The relevant loss depends on exposure at default, not just an unconditional exposure average.",
+          "remediation": "Create a two-scenario example where defaults occur only in the high-exposure scenario."
+        }
+      ],
+      "mentor_prompt": "Provide a one-interval loss calculation, a survival curve under stated assumptions and a short memo explaining how wrong-way risk could change the answer.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "bis-cva"
+      ]
+    },
+    {
+      "id": "cqf-11",
+      "order": 11,
+      "title": "Calibration and model risk: explain what the fit does not prove",
+      "stage": "Model development",
+      "prerequisites": [
+        "cqf-05",
+        "cqf-06",
+        "cqf-09",
+        "stats-09"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Write a calibration objective with units and weights.",
+        "Recognize weak parameter identification.",
+        "Prepare a model-use validation memo."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-11-kp1",
+          "title": "Define calibration as a stated optimization problem",
+          "explanation": "Calibration selects parameters so model outputs fit observed instrument prices or quotes according to a chosen loss. The loss, quote convention, weights and constraints affect the result. A bid–ask-aware weight can stop a liquid, precisely quoted instrument from being treated the same as a noisy one, but the weighting choice must be justified. Save the input snapshot and numerical settings so the fit can be reproduced.",
+          "formula": "Illustrative objective: minimize_theta sum_i w_i [model_i(theta)-market_i]^2.",
+          "assumptions": [
+            "Observed and model quotes use identical contract and unit conventions.",
+            "Weights and parameter constraints are chosen and documented.",
+            "A numerical optimum is checked rather than assumed from a success flag."
+          ],
+          "common_mistake": "Comparing residuals in incompatible price, yield and volatility units without normalization.",
+          "check_yourself": "How would changing quote weights alter which instruments dominate the calibration?"
+        },
+        {
+          "id": "cqf-11-kp2",
+          "title": "Distinguish good fit from parameter identification",
+          "explanation": "Several parameter combinations can produce nearly identical calibration prices. This weak identification can make fitted parameters unstable while the fit stays excellent. Inspect sensitivity of prices to parameters, perturb inputs and use multiple starting points when appropriate. A small residual does not establish that each parameter is economically meaningful or that extrapolated prices are reliable.",
+          "formula": "Local price sensitivity: J_ij=partial model_i/partial theta_j; near-dependent columns can indicate weak local identification.",
+          "assumptions": [
+            "The local derivative exists and is evaluated near the fitted point.",
+            "Local diagnostics do not prove global uniqueness.",
+            "Perturbations reflect plausible input uncertainty."
+          ],
+          "common_mistake": "Reporting many parameter decimals because the optimizer returned them, despite flat directions in the loss.",
+          "check_yourself": "What does it suggest if parameters change greatly across small quote perturbations but fitted prices barely change?"
+        },
+        {
+          "id": "cqf-11-kp3",
+          "title": "Make validation a separate model-use decision",
+          "explanation": "Validation asks whether a model is suitable for a particular use, not merely whether its code runs. Check limiting cases, independent benchmarks, held-out instruments, hedging errors, stresses and operational controls. Record known weaknesses, permitted uses and escalation conditions. A more elaborate stochastic-volatility or jump extension should answer a documented failure of a simpler model and should itself be challenged.",
+          "formula": "Validation evidence = implementation checks + empirical/benchmark checks + sensitivity/stress checks + documented use limits.",
+          "assumptions": [
+            "Validation has a specified intended use and comparison criteria.",
+            "Evidence used for selection is separated from final evaluation where possible.",
+            "Limitations remain visible when the model is deployed or taught."
+          ],
+          "common_mistake": "Calling a calibration score a complete validation, or adding parameters until every quote is fit without testing stability.",
+          "check_yourself": "What evidence would justify using a model for one payoff family but not another?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A one-parameter model predicts prices (theta,2*theta). Observed prices are (1.1,1.9). Use equal-weight squared price errors to find theta and the residual sum of squares.",
+        "steps": [
+          "Write loss=(theta-1.1)^2+(2*theta-1.9)^2.",
+          "Set derivative 2(theta-1.1)+4(2*theta-1.9)=0, giving 10theta-9.8=0.",
+          "theta=0.98; model prices=(0.98,1.96).",
+          "Residuals=(-0.12,0.06); squared-error sum=0.0144+0.0036=0.018."
+        ],
+        "answer": "theta=0.98; residual sum of squares=0.018 price-squared units.",
+        "interpretation": "The calculation optimizes only this specified loss on two quotes. It does not verify the economic model or its behavior on other contracts."
+      },
+      "questions": [
+        {
+          "id": "cqf-11-q1",
+          "type": "numeric",
+          "prompt": "A model predicts two prices (theta,2*theta), and observed prices are (1.0,2.2). Minimize the equal-weight loss (theta-1.0)^2+(2*theta-2.2)^2. What is the fitted theta?",
+          "answer": 1.08,
+          "absolute_tolerance": 1e-09,
+          "unit": "model parameter units",
+          "knowledge_point_ids": [
+            "cqf-11-kp1"
+          ],
+          "hint": "Use theta=(y1+2*y2)/(1^2+2^2).",
+          "explanation": "theta=(1.0+2*2.2)/5=5.4/5=1.08.",
+          "remediation": "Differentiate both residual terms; remember the derivative of 2*theta is 2."
+        },
+        {
+          "id": "cqf-11-q2",
+          "type": "multiple_choice",
+          "prompt": "Two fitted parameter combinations produce nearly the same calibration prices but very different extrapolated prices. What is the strongest conclusion?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Both extrapolated prices must be correct."
+            },
+            {
+              "id": "b",
+              "text": "Calibration fit alone does not identify a reliable extrapolation."
+            },
+            {
+              "id": "c",
+              "text": "The parameter vector with more decimal places is better."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-11-kp2"
+          ],
+          "hint": "Ask which properties the calibration data actually constrain.",
+          "explanation": "Equivalent in-sample fits can conceal weak identification and different out-of-sample behavior.",
+          "remediation": "Perturb inputs and compare parameter and price sensitivity separately."
+        },
+        {
+          "id": "cqf-11-q3",
+          "type": "short_response",
+          "prompt": "Write the headings and decision criteria for a one-page mentor review of a new pricing model.",
+          "rubric": [
+            {
+              "criterion": "State intended use, contracts, assumptions and limits.",
+              "points": 1
+            },
+            {
+              "criterion": "Include independent implementation/benchmark checks and calibration versus held-out evidence.",
+              "points": 1
+            },
+            {
+              "criterion": "Include sensitivity/stress/hedging analysis and explicit accept, restrict or reject criteria.",
+              "points": 1
+            }
+          ],
+          "model_answer": "My memo would state the intended contracts and use, assumptions and limits, input provenance, implementation/benchmark checks, calibration and held-out results, parameter/sensitivity stability, stresses and hedging evidence. I would define what permits use, what restricts it and what triggers rejection or escalation.",
+          "knowledge_point_ids": [
+            "cqf-11-kp3"
+          ],
+          "hint": "Separate the model’s purpose, evidence and operating decision.",
+          "explanation": "A model can be numerically correct but unsuitable for a particular use.",
+          "remediation": "Choose one concrete failure threshold or limitation instead of writing only “model risk exists.”"
+        }
+      ],
+      "mentor_prompt": "Deliver the calibration snapshot, residuals in consistent units, a parameter-perturbation plot and a model-use recommendation with explicit limitations.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "mit-finance"
+      ]
+    },
+    {
+      "id": "cqf-12",
+      "order": 12,
+      "title": "Quant capstone: a reproducible result you can defend",
+      "stage": "Mentor review",
+      "prerequisites": [
+        "cqf-03",
+        "cqf-08",
+        "cqf-10",
+        "cqf-11",
+        "stats-12"
+      ],
+      "estimated_minutes": 100,
+      "objectives": [
+        "Plan a reproducible quant experiment and preserve decision timing.",
+        "Compute a simple cost-adjusted outcome with explicit units.",
+        "Defend a bounded conclusion with uncertainty and failure tests."
+      ],
+      "knowledge_points": [
+        {
+          "id": "cqf-12-kp1",
+          "title": "Design the research protocol before looking at the final answer",
+          "explanation": "A quant project begins with a precise question, a data provenance record and a testable baseline. Specify universe, timestamps, transformations, model choices and evaluation windows before opening the final holdout. Preserve raw inputs and versions so another person can reproduce each result. Exploratory work is useful, but label it and separate it from confirmatory evaluation.",
+          "formula": "Research chain: question -> as-of data -> baseline -> training/selection -> locked evaluation -> decision memo.",
+          "assumptions": [
+            "The project uses a documented sample and availability timeline.",
+            "Selection decisions are recorded.",
+            "The final evaluation set is not repeatedly used for tuning."
+          ],
+          "common_mistake": "Showing only the best variant after many experiments and presenting it as a single pre-specified test.",
+          "check_yourself": "What should the experiment log contain when you try ten feature variants?"
+        },
+        {
+          "id": "cqf-12-kp2",
+          "title": "Translate model output into a costed, comparable outcome",
+          "explanation": "A useful forecast or hedge must be evaluated in the units of its intended decision. If a strategy illustration is used, define turnover and costs rather than subtracting an unexplained fee. Compare against a relevant benchmark, include uncertainty and account for constraints. A positive average net result in a synthetic exercise is evidence about that exercise, not a promise of future investment profit.",
+          "formula": "Illustrative one-period net return = gross return - cost_per_traded_notional * sum(abs(trade_notional))/starting_equity.",
+          "assumptions": [
+            "The simplified cost is proportional to absolute traded notional and is charged once per traded side.",
+            "Gross return and turnover refer to the same period and starting-equity convention.",
+            "Taxes, impact and financing are excluded unless separately modeled."
+          ],
+          "common_mistake": "Subtracting a one-way cost from a round-trip count without defining units, or comparing gross strategy returns with net benchmark returns.",
+          "check_yourself": "How does the cost calculation change when turnover doubles but the cost rate per traded notional stays fixed?"
+        },
+        {
+          "id": "cqf-12-kp3",
+          "title": "Defend the conclusion and propose the next falsification test",
+          "explanation": "A mentoring review should test explanation, not just a notebook’s output. State the strongest supported conclusion, what remains uncertain and which observation would change your view. Include simple controls, failure cases, sensitivity and reproducibility instructions. A capstone is complete when another person can reconstruct the result and understand why it might fail, not when the last chart looks attractive.",
+          "formula": "Decision memo: result + uncertainty + assumptions + failure conditions + next test.",
+          "assumptions": [
+            "Evidence is restricted to the stated data and experiment.",
+            "A mentor or independent reviewer can inspect the protocol and artifacts.",
+            "Limitations are not concealed by aggregate scores."
+          ],
+          "common_mistake": "Concluding “the model works” without a defined task, benchmark, uncertainty or failure condition.",
+          "check_yourself": "If performance disappears after a small realistic cost increase, how should that change the conclusion?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic monthly strategy has gross return 1.2%. Total absolute traded notional is 2.0 times starting equity; cost is 0.1% per unit of traded notional. A benchmark earns a comparable net 0.7%. Compute the strategy net return and its net excess return.",
+        "steps": [
+          "Turnover is defined as sum(abs(trade_notional))/starting_equity=2.0, not an unspecified round-trip count.",
+          "Trading cost as a fraction of starting equity=2.0*0.001=0.002, or 0.2%.",
+          "Strategy net return=0.012-0.002=0.010, or 1.0%.",
+          "Net excess return over the stated benchmark=0.010-0.007=0.003, or 0.3 percentage points."
+        ],
+        "answer": "Strategy net return=1.0%; net excess return=0.3 percentage points.",
+        "interpretation": "One synthetic month is not enough to establish skill. The cost model omits market impact, taxes and financing; those omissions must remain visible."
+      },
+      "questions": [
+        {
+          "id": "cqf-12-q1",
+          "type": "numeric",
+          "prompt": "A one-period illustration has gross return 0.009, turnover defined as absolute traded notional/equity of 1.5, and proportional cost 0.002 per traded-notional unit. What is net return as a decimal?",
+          "answer": 0.006,
+          "absolute_tolerance": 1e-09,
+          "unit": "one-period return",
+          "knowledge_point_ids": [
+            "cqf-12-kp2"
+          ],
+          "hint": "Subtract turnover times the stated cost rate.",
+          "explanation": "0.009-1.5*0.002=0.006, or 0.6%.",
+          "remediation": "Keep return decimals and cost decimals consistent and write the turnover definition."
+        },
+        {
+          "id": "cqf-12-q2",
+          "type": "multiple_choice",
+          "prompt": "Which procedure best protects the credibility of a final evaluation?",
+          "choices": [
+            {
+              "id": "a",
+              "text": "Tune repeatedly on the final test until a target score is reached."
+            },
+            {
+              "id": "b",
+              "text": "Record selection decisions, lock the model and evaluate once on a reserved later sample."
+            },
+            {
+              "id": "c",
+              "text": "Discard failed experiments from the research log."
+            }
+          ],
+          "correct_choice_id": "b",
+          "knowledge_point_ids": [
+            "cqf-12-kp1"
+          ],
+          "hint": "Distinguish exploratory selection from a final test.",
+          "explanation": "A reserved evaluation is meaningful only if its results did not drive the choices it is meant to assess.",
+          "remediation": "Write down when the final sample is opened and what actions are permitted afterward."
+        },
+        {
+          "id": "cqf-12-q3",
+          "type": "short_response",
+          "prompt": "Give a mentor a capstone conclusion when a model beats a simple baseline before costs but loses its advantage under a modest realistic cost increase.",
+          "rubric": [
+            {
+              "criterion": "State the pre-cost result and the loss of advantage after the sensitivity test.",
+              "points": 1
+            },
+            {
+              "criterion": "Avoid a general profitability or deployment claim; identify remaining uncertainty.",
+              "points": 1
+            },
+            {
+              "criterion": "Propose a falsifiable next step such as turnover reduction, cost measurement or a genuinely held-out test.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The experiment shows pre-cost improvement on the stated sample, but the advantage is not robust to the tested realistic cost increase. I would not claim deployable profitability. I would measure costs more carefully, test a pre-specified lower-turnover alternative, and evaluate it on a fresh holdout with uncertainty reported.",
+          "knowledge_point_ids": [
+            "cqf-12-kp3"
+          ],
+          "hint": "A failed robustness test is a useful research result.",
+          "explanation": "The conclusion should contract when a plausible assumption change removes the apparent benefit.",
+          "remediation": "Replace “the model works” with a statement naming the sample, benchmark, cost assumptions and next test."
+        }
+      ],
+      "mentor_prompt": "Submit a reproducible notebook or worksheet, data dictionary, experiment log, benchmark comparison, uncertainty analysis and one-page decision memo. In a 10-minute defense, explain the target, one equation, one failure mode and the next experiment without reading code.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "cqf-structure",
+        "cqf-overview",
+        "sklearn-validation",
+        "mit-finance"
+      ]
+    }
+  ]
+}

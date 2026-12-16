@@ -1,0 +1,1855 @@
+{
+  "id": "statistics",
+  "version": "1.0.0",
+  "title": "Statistics and probability for a new quant",
+  "description": "A mentored path from defining a dataset to evaluating an honest time-series experiment. Learn to calculate, explain assumptions, inspect failures, and communicate uncertainty.",
+  "scope": "Original foundational teaching and practice for quantitative work. This is a selected prerequisite pathway, not a claim to cover every statistical method or an official CFA or CQF syllabus. Examples are synthetic; practice results do not establish investment skill.",
+  "source_references": [
+    {
+      "id": "openintro",
+      "title": "OpenIntro Statistics — official textbook and resources",
+      "url": "https://openintro.org/book/os/"
+    },
+    {
+      "id": "nist-distributions",
+      "title": "NIST e-Handbook: Probability Distributions",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm"
+    },
+    {
+      "id": "nist-binomial",
+      "title": "NIST e-Handbook: Binomial Distribution",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm"
+    },
+    {
+      "id": "nist-confidence",
+      "title": "NIST e-Handbook: Confidence Limits for the Mean",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm"
+    },
+    {
+      "id": "nist-tests",
+      "title": "NIST e-Handbook: Tests and Confidence Intervals",
+      "url": "https://itl.nist.gov/div898/handbook/prc/section1/prc15.htm"
+    },
+    {
+      "id": "nist-regression",
+      "title": "NIST e-Handbook: Model Fit and Residual Analysis",
+      "url": "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm"
+    },
+    {
+      "id": "nist-diagnostics",
+      "title": "NIST Dataplot: Regression Diagnostics",
+      "url": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/regrdiag.htm"
+    },
+    {
+      "id": "nist-autocorrelation",
+      "title": "NIST e-Handbook: Autocorrelation Plot",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda331.htm"
+    },
+    {
+      "id": "nist-stationarity",
+      "title": "NIST e-Handbook: Stationarity",
+      "url": "https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc442.htm"
+    },
+    {
+      "id": "nist-bootstrap",
+      "title": "NIST Dataplot: Bootstrap Fit",
+      "url": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/bootfit.htm"
+    },
+    {
+      "id": "fpp-toolbox",
+      "title": "Hyndman and Athanasopoulos: Forecasting toolbox and time-series cross-validation",
+      "url": "https://otexts.com/fpp3/toolbox.html"
+    },
+    {
+      "id": "fpp-arima",
+      "title": "Hyndman and Athanasopoulos: ARIMA models",
+      "url": "https://otexts.com/fpp3/arima.html"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "stats-01",
+      "order": 1,
+      "title": "Define the data before calculating returns",
+      "stage": "Foundation",
+      "prerequisites": [],
+      "estimated_minutes": 45,
+      "objectives": [
+        "Specify the observation, timestamp and unit of a dataset.",
+        "Distinguish compounded wealth from an arithmetic mean return.",
+        "Explain what a sample standard deviation measures."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-01-p1",
+          "title": "Observation, unit and information timestamp",
+          "explanation": "A row must represent a defined entity over a defined interval. Record whether a price is adjusted only for splits or is already a total-return-adjusted series incorporating distributions. With split-adjusted prices, add cash distributions on the same share basis. With a total-return-adjusted series, use its price ratio without adding distributions again. Record currency and when each field was actually available. A clean-looking table can still contain duplicates, missing events or future revisions. Begin a quant notebook with a data dictionary and one hand-checked row.",
+          "formula": "Split-adjusted prices, cash paid at period end: r_t=(P_t−P_(t−1)+D_t)/P_(t−1). Total-return-adjusted series A: r_t=A_t/A_(t−1)−1, without adding D_t again.",
+          "assumptions": [
+            "Split-adjusted prices and cash distributions must use the same share basis, currency and holding period.",
+            "The one-period price-plus-cash formula assumes no external cash flows and treats the distribution as paid at period end; multiple intraperiod reinvestments require consistent subperiod total-return accounting.",
+            "A beginning price must be positive; understand the vendor adjustment convention before using an adjusted price series."
+          ],
+          "common_mistake": "Adding dividends to a return from an already total-return-adjusted series, or treating a revised historical field as known on its observation date.",
+          "check_yourself": "Can someone reconstruct both the economic event date and the first usable timestamp of your row?"
+        },
+        {
+          "id": "stats-01-p2",
+          "title": "Arithmetic average versus compounded growth",
+          "explanation": "The arithmetic mean describes an average one-period observation. Wealth across sequential periods multiplies gross returns. Volatility can therefore leave cumulative wealth below its starting value even when the arithmetic mean is zero. Log returns add through time when gross returns are positive, but simple returns aggregate more naturally across simultaneously held portfolio weights.",
+          "formula": "Mean = sum(r_t)/n; cumulative return = product(1+r_t) − 1; log return = ln(1+r_t).",
+          "assumptions": [
+            "Compounding describes the same reinvested position across periods without external cash flows.",
+            "Log returns require 1+r_t > 0."
+          ],
+          "common_mistake": "Adding simple returns across time and calling the result compounded performance.",
+          "check_yourself": "If wealth rises by 10% and then falls by 10%, does it return to its starting point?"
+        },
+        {
+          "id": "stats-01-p3",
+          "title": "Location, spread and units",
+          "explanation": "A mean describes a center, while standard deviation describes dispersion around it. A median is less sensitive to a single extreme observation, but it answers a different question. For a sample estimate of a population variance, subtract the sample mean, square deviations, sum, and divide by n−1. If returns are in percentage points, variance is in squared percentage points and standard deviation returns to percentage points.",
+          "formula": "s² = sum((r_i − mean(r))²)/(n−1); s = sqrt(s²).",
+          "assumptions": [
+            "The usual unbiased-variance interpretation assumes independent identically distributed observations with finite variance.",
+            "At least two observations are required for this sample-variance formula."
+          ],
+          "common_mistake": "Reporting a variance as though it were a standard deviation, or confusing 1% with one basis point.",
+          "check_yourself": "State the unit of every intermediate value; 1 percentage point equals 100 basis points."
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic account starts at 100, gains 10% in period one and loses 10% in period two. Compare arithmetic return and compounded wealth.",
+        "steps": [
+          "Write decimal returns: 0.10 and −0.10.",
+          "Arithmetic mean: (0.10 − 0.10)/2 = 0.",
+          "Wealth path: 100 × 1.10 = 110, then 110 × 0.90 = 99.",
+          "Cumulative return: 99/100 − 1 = −0.01 = −1%.",
+          "The constant per-period geometric return is sqrt(0.99) − 1 ≈ −0.501256%."
+        ],
+        "answer": "Arithmetic mean 0%; cumulative return −1%; final wealth 99.",
+        "interpretation": "The two percentages act on different wealth bases. This arithmetic identity does not predict future returns."
+      },
+      "questions": [
+        {
+          "id": "stats-01-q1",
+          "type": "numeric",
+          "prompt": "A reinvested position gains 20% and then loses 20%, with no cash flows. What is the cumulative return in percent? Enter a signed percentage, not a decimal return.",
+          "knowledge_point_ids": [
+            "stats-01-p2"
+          ],
+          "answer": -4,
+          "absolute_tolerance": 1e-06,
+          "unit": "percent",
+          "hint": "Multiply gross returns, then subtract one.",
+          "explanation": "1.20 × 0.80 − 1 = −0.04, or −4%. The arithmetic average is zero but the wealth outcome is not.",
+          "remediation": "Draw the wealth path from a starting value of 100 before using any average."
+        },
+        {
+          "id": "stats-01-q2",
+          "type": "multiple_choice",
+          "prompt": "A return standard deviation is 2 percentage points. What is the variance in squared percentage points?",
+          "knowledge_point_ids": [
+            "stats-01-p3"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "2"
+            },
+            {
+              "id": "b",
+              "text": "4"
+            },
+            {
+              "id": "c",
+              "text": "0.02"
+            },
+            {
+              "id": "d",
+              "text": "200"
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Square the standard deviation while retaining its unit.",
+          "explanation": "Variance is the square of standard deviation: 2² = 4 in squared percentage points. In decimal-return units the same variance is 0.0004.",
+          "remediation": "Write the chosen return unit before squaring; do not mix decimals and percentages."
+        },
+        {
+          "id": "stats-01-q3",
+          "type": "short_response",
+          "prompt": "A file lists month-end adjusted prices and a company ratio revised six months later. Describe a defensible historical learning dataset. Explain how you would establish the price-adjustment convention, avoid counting distributions twice, and summarize one-period returns versus cumulative wealth.",
+          "knowledge_point_ids": [
+            "stats-01-p1",
+            "stats-01-p2"
+          ],
+          "rubric": [
+            {
+              "criterion": "Defines the return interval and currency, and distinguishes split-adjusted prices plus cash distributions from a total-return-adjusted price ratio without adding distributions again.",
+              "points": 1
+            },
+            {
+              "criterion": "Retains an availability timestamp for the ratio and excludes unavailable future revisions.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks missing/duplicate rows and explains arithmetic versus compounded summaries.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would first verify the vendor adjustment convention, share basis, currency and month-end interval. I would use split-adjusted prices plus distributions consistently on the same share basis, or use ratios of a total-return-adjusted series without adding distributions again. I would join the company ratio by its first public availability date, not merely its accounting period, and exclude future revisions from earlier predictions. After checking duplicates, missingness and corporate actions, I would report arithmetic one-period summaries separately from compounded wealth.",
+          "hint": "Separate the date an event describes from the date an analyst could know it.",
+          "explanation": "A reproducible dataset needs economic definitions and information timing before statistics.",
+          "remediation": "Revisit the data dictionary and hand-check one row from source to derived return."
+        }
+      ],
+      "mentor_prompt": "Ask your mentor to choose one row and reproduce it from the documented inputs. Explain why each statistic is appropriate before showing the result.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "openintro"
+      ]
+    },
+    {
+      "id": "stats-02",
+      "order": 2,
+      "title": "Use conditional probability without ignoring the base rate",
+      "stage": "Foundation",
+      "prerequisites": [
+        "stats-01"
+      ],
+      "estimated_minutes": 50,
+      "objectives": [
+        "Convert a verbal probability story into a table.",
+        "Calculate a posterior probability with Bayes’ rule.",
+        "Distinguish independence from mutually exclusive events."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-02-p1",
+          "title": "Conditional probabilities change the denominator",
+          "explanation": "P(A|B) concerns only cases in which B occurred. It is a ratio within that subset, not a new measure of how often B occurs. Drawing a two-way table of counts often prevents denominator errors. The order matters: a useful signal given a real event need not imply a likely real event given a signal.",
+          "formula": "P(A|B) = P(A and B)/P(B), for P(B)>0.",
+          "assumptions": [
+            "The events and reference population must be defined consistently.",
+            "The conditioning event must have positive probability."
+          ],
+          "common_mistake": "Swapping P(signal|event) and P(event|signal).",
+          "check_yourself": "Which cases remain in the denominator after you condition?"
+        },
+        {
+          "id": "stats-02-p2",
+          "title": "Bayes combines prior frequency and signal reliability",
+          "explanation": "To update a probability, account for signals from both the event and its complement. The numerator counts true-event signals; the denominator counts all signals. A low-frequency event can still be unlikely after a positive signal when false positives are common. Input probabilities are model assumptions or estimates, so sensitivity to them matters.",
+          "formula": "P(A|S) = P(S|A)P(A) / [P(S|A)P(A) + P(S|not A)P(not A)].",
+          "assumptions": [
+            "A and its complement partition the same population.",
+            "Signal sensitivity and false-positive rates apply to that population."
+          ],
+          "common_mistake": "Using the sensitivity alone as the posterior probability.",
+          "check_yourself": "How does your conclusion change if the prior event frequency is halved?"
+        },
+        {
+          "id": "stats-02-p3",
+          "title": "Independence is different from disjointness",
+          "explanation": "Independent events do not alter one another’s probabilities. Mutually exclusive events cannot occur together. Two nonzero-probability mutually exclusive events are not independent: learning that one happened rules the other out. Conditional independence is another separate claim and must name what is conditioned on.",
+          "formula": "Independence: P(A and B)=P(A)P(B). Disjointness: P(A and B)=0.",
+          "assumptions": [
+            "Independence is a property of a specified probability model, not something guaranteed by different labels."
+          ],
+          "common_mistake": "Calling two events independent because they cannot occur together.",
+          "check_yourself": "If an event rules another event out, has learning it changed the other event’s probability?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A synthetic event occurs in 10% of cases. A detector signals in 80% of event cases and 20% of non-event cases. What fraction of signals correspond to a real event?",
+        "steps": [
+          "Imagine 1,000 cases: 100 event cases and 900 non-event cases.",
+          "True-event signals: 0.80 × 100 = 80.",
+          "False-positive signals: 0.20 × 900 = 180.",
+          "There are 260 signals, so the posterior is 80/260 = 0.3076923."
+        ],
+        "answer": "About 30.7692% of positive signals correspond to the event.",
+        "interpretation": "The 80% sensitivity is not the posterior. The assumed population base rate is essential."
+      },
+      "questions": [
+        {
+          "id": "stats-02-q1",
+          "type": "numeric",
+          "prompt": "An event has prior probability 0.20. Sensitivity is 0.75 and the false-positive rate is 0.25. Find P(event|signal), as a decimal probability.",
+          "knowledge_point_ids": [
+            "stats-02-p1",
+            "stats-02-p2"
+          ],
+          "answer": 0.42857142857142855,
+          "absolute_tolerance": 1e-06,
+          "unit": "probability",
+          "hint": "Include signals from the non-event population in the denominator.",
+          "explanation": "True-event signal probability is 0.75×0.20=0.15; total signal probability is 0.15+0.25×0.80=0.35. The posterior is 0.15/0.35=0.4285714.",
+          "remediation": "Build a 1,000-case count table and divide true positives by all positives."
+        },
+        {
+          "id": "stats-02-q2",
+          "type": "multiple_choice",
+          "prompt": "A and B are mutually exclusive and each has positive probability. Which statement is correct?",
+          "knowledge_point_ids": [
+            "stats-02-p3"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "They must be independent."
+            },
+            {
+              "id": "b",
+              "text": "They cannot be independent."
+            },
+            {
+              "id": "c",
+              "text": "Their probabilities must be equal."
+            },
+            {
+              "id": "d",
+              "text": "Their union must have probability one."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Compare zero with the product of two positive probabilities.",
+          "explanation": "Their intersection is zero, but P(A)P(B) is positive, so the independence equality fails.",
+          "remediation": "Use the definitions algebraically instead of relying on everyday meanings of independent."
+        },
+        {
+          "id": "stats-02-q3",
+          "type": "short_response",
+          "prompt": "A mentor receives a model score described as “90% accurate.” Explain what information is missing before treating a positive signal as reliable.",
+          "knowledge_point_ids": [
+            "stats-02-p1",
+            "stats-02-p2"
+          ],
+          "rubric": [
+            {
+              "criterion": "Requests the event definition and base rate in the deployment population.",
+              "points": 1
+            },
+            {
+              "criterion": "Requests sensitivity and false-positive rate or a complete confusion table.",
+              "points": 1
+            },
+            {
+              "criterion": "Distinguishes overall accuracy from posterior probability and discusses changes in population.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I need the event and signal definitions, the event frequency, and the conditional detection and false-positive rates. Overall accuracy can be dominated by a common non-event class. I would compute the posterior with a confusion table and test whether the deployment population differs from the measured sample.",
+          "hint": "Ask which denominator the claimed percentage uses.",
+          "explanation": "Accuracy compresses different kinds of errors and does not determine the requested conditional probability.",
+          "remediation": "Create two populations with different event frequencies but identical detector rates and compare posteriors."
+        }
+      ],
+      "mentor_prompt": "Explain the example aloud using counts before writing Bayes’ formula. Then vary the base rate and describe the effect without a calculator.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "openintro"
+      ]
+    },
+    {
+      "id": "stats-03",
+      "order": 3,
+      "title": "Connect expectation, covariance and portfolio uncertainty",
+      "stage": "Foundation",
+      "prerequisites": [
+        "stats-02"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Calculate moments of a discrete random variable.",
+        "Use covariance when combining exposures.",
+        "Identify when a moment-based summary is incomplete."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-03-p1",
+          "title": "Expectation is a probability-weighted average",
+          "explanation": "An expectation weights each possible outcome by its probability. It need not be a possible realized outcome. Linearity means the expectation of a weighted sum equals the weighted sum of expectations even when variables are dependent. Independence is not needed for that equality.",
+          "formula": "E[X]=sum(p_i x_i); E[aX+bY+c]=aE[X]+bE[Y]+c.",
+          "assumptions": [
+            "The listed probabilities are nonnegative and sum to one.",
+            "The expectations must exist; a finite mean is not guaranteed for every distribution."
+          ],
+          "common_mistake": "Assuming an expected outcome must occur in a single trial.",
+          "check_yourself": "Can a fair die ever realize its expected value of 3.5?"
+        },
+        {
+          "id": "stats-03-p2",
+          "title": "Variance measures squared deviation, covariance measures joint movement",
+          "explanation": "Variance is E[X²]−E[X]². A shift changes the mean but not variance; multiplying by a changes variance by a². Covariance records whether two variables tend to deviate from their means together. Correlation rescales covariance and is defined only when both standard deviations are finite and nonzero.",
+          "formula": "Var(X)=E[X²]−E[X]²; Var(aX+b)=a²Var(X); Corr(X,Y)=Cov(X,Y)/(sd(X)sd(Y)).",
+          "assumptions": [
+            "Second moments must be finite.",
+            "Correlation denominators must be positive."
+          ],
+          "common_mistake": "Scaling variance linearly rather than quadratically, or interpreting zero correlation as independence.",
+          "check_yourself": "What happens to the variance if all observations are doubled and then shifted by 100?"
+        },
+        {
+          "id": "stats-03-p3",
+          "title": "A combination’s risk depends on cross terms",
+          "explanation": "For two fixed portfolio weights, variance includes both individual variances and their covariance. Diversification depends on that joint structure; adding standard deviations is generally wrong. Mean and variance still cannot describe every tail, nonlinear dependence or regime change, so a low variance estimate is not a complete risk assessment.",
+          "formula": "Var(wX+(1−w)Y)=w²Var(X)+(1−w)²Var(Y)+2 w(1−w)Cov(X,Y).",
+          "assumptions": [
+            "Weights are fixed for the evaluated return interval.",
+            "The modeled joint second moments exist and refer to the same horizon and units."
+          ],
+          "common_mistake": "Dropping the covariance term without an independence or zero-covariance assumption.",
+          "check_yourself": "Which covariance estimate and horizon would you document before reporting a combined volatility?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "X takes values −2, 0 and 2 with probabilities 0.25, 0.50 and 0.25. Calculate the mean and variance of Y=3 X+4.",
+        "steps": [
+          "E[X]=0.25×(−2)+0.50×0+0.25×2=0.",
+          "E[X²]=0.25×4+0.50×0+0.25×4=2, so Var(X)=2.",
+          "E[Y]=3×0+4=4.",
+          "Var(Y)=3²×2=18; the shift of four adds no variance."
+        ],
+        "answer": "E[Y]=4 and Var(Y)=18 in squared outcome units.",
+        "interpretation": "The transformation changes location and scale differently. This finite distribution has all the moments used."
+      },
+      "questions": [
+        {
+          "id": "stats-03-q1",
+          "type": "numeric",
+          "prompt": "Two returns each have variance 4 in squared percentage points and covariance 1 in the same units. What is the variance of an equally weighted combination?",
+          "knowledge_point_ids": [
+            "stats-03-p2",
+            "stats-03-p3"
+          ],
+          "answer": 2.5,
+          "absolute_tolerance": 1e-06,
+          "unit": "squared percentage points",
+          "hint": "Use the variance-of-a-weighted-sum formula; do not average standard deviations.",
+          "explanation": "0.5²×4+0.5²×4+2×0.5×0.5×1 = 1+1+0.5 = 2.5.",
+          "remediation": "Write the two variance terms and the covariance cross term separately."
+        },
+        {
+          "id": "stats-03-q2",
+          "type": "multiple_choice",
+          "prompt": "Which statement holds whenever the relevant expectations exist?",
+          "knowledge_point_ids": [
+            "stats-03-p1"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "E[X+Y]=E[X]+E[Y], even without independence."
+            },
+            {
+              "id": "b",
+              "text": "Var(X+Y)=Var(X)+Var(Y), even without zero covariance."
+            },
+            {
+              "id": "c",
+              "text": "Zero correlation always proves independence."
+            },
+            {
+              "id": "d",
+              "text": "The mean and variance uniquely determine every distribution."
+            }
+          ],
+          "correct_choice_id": "a",
+          "hint": "Only one equality does not need a condition about dependence.",
+          "explanation": "Expectation is linear. Variance generally needs a covariance term; correlation does not capture every form of dependence; many distributions share moments.",
+          "remediation": "Compare a mean calculation with a squared-deviation calculation to see where cross terms arise."
+        },
+        {
+          "id": "stats-03-q3",
+          "type": "short_response",
+          "prompt": "A teammate reports a diversified strategy’s risk by averaging component standard deviations. Explain your correction and the limitations of the corrected result.",
+          "knowledge_point_ids": [
+            "stats-03-p2",
+            "stats-03-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Uses fixed weights and includes individual variance and covariance terms.",
+              "points": 1
+            },
+            {
+              "criterion": "Keeps horizons and units consistent and square-roots combined variance only at the end.",
+              "points": 1
+            },
+            {
+              "criterion": "Explains that estimated moments and tail/dependence changes limit the risk summary.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would compute weighted portfolio variance from the covariance matrix, then take its square root. All estimates must use the same horizon and return units. I would report the estimation sample and consider changing correlations, nonlinearity and tails rather than treating one volatility number as a guarantee.",
+          "hint": "The cross term is the missing information.",
+          "explanation": "Combining uncertainty is a joint-distribution problem, not a simple average of marginal risk numbers.",
+          "remediation": "Practice the two-asset formula with correlations −1, 0 and 1 and explain the differences."
+        }
+      ],
+      "mentor_prompt": "Draw two return pairs with identical marginal volatility but different co-movement. Explain why their equal-weight portfolio risks differ.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "openintro",
+        "nist-distributions"
+      ]
+    },
+    {
+      "id": "stats-04",
+      "order": 4,
+      "title": "Choose and challenge a probability distribution",
+      "stage": "Foundation",
+      "prerequisites": [
+        "stats-03"
+      ],
+      "estimated_minutes": 50,
+      "objectives": [
+        "Recognize Bernoulli and binomial assumptions.",
+        "Standardize a normal random variable.",
+        "Separate a convenient distribution from evidence that it fits."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-04-p1",
+          "title": "Bernoulli trials and binomial counts",
+          "explanation": "A Bernoulli variable marks one yes/no result. A binomial variable counts successes in n independent Bernoulli trials with the same success probability p. The combinatorial term counts how many orders yield k successes. Repeated market events can violate both independence and constant p, so the binomial is a model to defend rather than a default truth.",
+          "formula": "P(K=k)=C(n,k)p^k(1−p)^(n−k); E[K]=np; Var(K)=np(1−p).",
+          "assumptions": [
+            "n is a fixed nonnegative integer and 0≤p≤1.",
+            "Trials are independent and share the same success probability."
+          ],
+          "common_mistake": "Using a binomial model for clustered events without checking dependence.",
+          "check_yourself": "Why would a common shock across trials challenge the binomial model?"
+        },
+        {
+          "id": "stats-04-p2",
+          "title": "Standardizing a normal variable",
+          "explanation": "Subtract the mean to center and divide by the standard deviation to measure distance in standard-deviation units. The normal cumulative distribution then gives a probability under the assumed normal model. A density height is not itself a probability; probabilities are areas. A continuous variable has probability zero at one exact point.",
+          "formula": "If X~Normal(mu,sigma²), Z=(X−mu)/sigma~Normal(0,1), with sigma>0.",
+          "assumptions": [
+            "The normal distribution is the stated model for X.",
+            "Its standard deviation is positive, finite and in the same units as X."
+          ],
+          "common_mistake": "Reading a density at a point as the probability of that exact value.",
+          "check_yourself": "What changes when you convert a return from decimals to percentage points: its z-score or only its unit?"
+        },
+        {
+          "id": "stats-04-p3",
+          "title": "Model tails and support before trusting probabilities",
+          "explanation": "Inspect what outcomes a model permits and how much weight it gives extremes. A normal model has unbounded support and may be unsuitable for a strictly positive quantity. Student-t models allow heavier tails, but their mean exists only when degrees of freedom exceed one and variance only when they exceed two. Histograms and fitted moments alone do not establish tail accuracy.",
+          "formula": "Support and tail behavior are model choices; matching mean and variance does not determine the distribution.",
+          "assumptions": [
+            "Distribution selection must match the quantity, horizon and intended use.",
+            "Finite samples provide limited information about rare events."
+          ],
+          "common_mistake": "Treating the normal model as proven because the center of a histogram looks bell-shaped.",
+          "check_yourself": "What failure would matter most if the far tail were underestimated?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Under a binomial model with four independent trials and success probability 0.25, find the probability of exactly two successes.",
+        "steps": [
+          "Count orderings: C(4,2)=6.",
+          "Each ordering has probability 0.25²×0.75²=0.03515625.",
+          "Multiply: 6×0.03515625=0.2109375.",
+          "Check that the result lies between zero and one; it is one count probability, not the probability of at least two."
+        ],
+        "answer": "P(K=2)=0.2109375, or 21.09375%.",
+        "interpretation": "The calculation is exact for the stated model; it is not evidence that real observations satisfy the model."
+      },
+      "questions": [
+        {
+          "id": "stats-04-q1",
+          "type": "numeric",
+          "prompt": "Five independent trials each succeed with probability 0.20. What is the probability of zero successes? Enter a decimal probability.",
+          "knowledge_point_ids": [
+            "stats-04-p1"
+          ],
+          "answer": 0.32768,
+          "absolute_tolerance": 1e-06,
+          "unit": "probability",
+          "hint": "The ordering count for zero successes is one.",
+          "explanation": "Every trial must fail, so the probability is (1−0.20)^5=0.8^5=0.32768.",
+          "remediation": "Identify whether the prompt asks for exactly, at most or at least a number of events."
+        },
+        {
+          "id": "stats-04-q2",
+          "type": "multiple_choice",
+          "prompt": "A fitted Student-t model has 1.5 degrees of freedom. Which moment statement is correct?",
+          "knowledge_point_ids": [
+            "stats-04-p3"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Both mean and variance are finite."
+            },
+            {
+              "id": "b",
+              "text": "The mean exists but the variance does not."
+            },
+            {
+              "id": "c",
+              "text": "The variance exists but the mean does not."
+            },
+            {
+              "id": "d",
+              "text": "Neither mean nor variance exists."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Compare 1.5 with the thresholds one and two.",
+          "explanation": "For a Student-t distribution the mean exists above one degree of freedom and the variance above two. Here only the mean exists.",
+          "remediation": "Check moment-existence conditions before applying variance or standard-error formulas."
+        },
+        {
+          "id": "stats-04-q3",
+          "type": "short_response",
+          "prompt": "As a candidate model, daily return R expressed in percent is normal with mean 0.2 and standard deviation 1.5. Standardize the threshold R=−2.8, interpret its distance from the mean, and calculate the model probability of a return at or below that threshold. You may use Phi(−2)=0.0228. Then explain two checks before using this model for a rare-loss forecast from a short sample.",
+          "knowledge_point_ids": [
+            "stats-04-p2",
+            "stats-04-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Calculates z=(−2.8−0.2)/1.5=−2 and interprets the threshold as two standard deviations below the model mean.",
+              "points": 1
+            },
+            {
+              "criterion": "Uses the left tail P(R≤−2.8)=Phi(−2)=0.0228, or about 2.28%, and treats it as a probability conditional on the proposed model.",
+              "points": 1
+            },
+            {
+              "criterion": "Explains at least two relevant checks or limitations, such as dependence/regime stability, sparse-tail evidence, alternative tail models, or compatibility with the variable support.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The standardized threshold is (−2.8−0.2)/1.5=−2: a return of −2.8% is two model standard deviations below the mean. Under the proposed normal model, P(R≤−2.8)=Phi(−2)=0.0228, about 2.28%. I would check dependence and stability of the return distribution, then compare tail sensitivity against plausible alternatives. A short sample contains little evidence about rare losses. I would also check support: a normal distribution is unbounded, while an unlevered simple return cannot be below −100%. The calculation does not establish that the model is reliable.",
+          "hint": "Subtract the model mean before dividing by its standard deviation. A loss below the threshold corresponds to the left tail.",
+          "explanation": "Standardization expresses the threshold in model standard-deviation units. The normal cumulative probability answers the specified left-tail question only under the proposed distribution; data limitations and misspecification remain separate.",
+          "remediation": "Write the return units, compute the signed z-score, draw which side of the threshold represents the loss event, and list model assumptions before reporting the tail probability."
+        }
+      ],
+      "mentor_prompt": "For every probability you compute, add the phrase “under this model” and state the model’s most fragile assumption.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-distributions",
+        "nist-binomial"
+      ]
+    },
+    {
+      "id": "stats-05",
+      "order": 5,
+      "title": "Distinguish sample variability from estimation uncertainty",
+      "stage": "Inference",
+      "prerequisites": [
+        "stats-03",
+        "stats-04"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Explain the sampling distribution of a mean.",
+        "Calculate a standard error under explicit assumptions.",
+        "Identify sampling bias and dependence that invalidate simple formulas."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-05-p1",
+          "title": "A statistic varies across repeated samples",
+          "explanation": "A sample mean is one realization of an estimator. Its sampling distribution describes how the estimator would vary under the data-generation and sampling procedure. This is different from the distribution of individual observations. The central limit theorem provides a limiting normal approximation for standardized sums under conditions; it does not make the original observations normal.",
+          "formula": "For iid observations with finite mean mu and variance sigma²: sqrt(n)(mean(X)−mu)/sigma approaches Normal(0,1).",
+          "assumptions": [
+            "The basic version here assumes independent identically distributed observations and finite variance.",
+            "Approximation quality depends on distribution shape and sample size; no universal n=30 guarantee is used."
+          ],
+          "common_mistake": "Claiming the underlying return distribution becomes normal because a sample contains many points.",
+          "check_yourself": "Which random object is approaching normality: an observation or a standardized sample mean?"
+        },
+        {
+          "id": "stats-05-p2",
+          "title": "Standard error measures uncertainty in an estimator",
+          "explanation": "For the iid mean, standard error is sigma/sqrt(n), commonly estimated by s/sqrt(n). It is smaller than observation-level standard deviation because independent noise averages out. Reducing standard error by half requires four times as many independent observations. Serial dependence changes the variance of a mean and can make the iid formula too small.",
+          "formula": "Var(mean(X))=sigma²/n for iid observations; SE≈s/sqrt(n). More generally Var(mean(X))=(1/n²)sum_i sum_j Cov(X_i,X_j).",
+          "assumptions": [
+            "The iid simplification requires zero cross-observation covariance and a common finite variance.",
+            "An estimated standard deviation introduces its own estimation uncertainty."
+          ],
+          "common_mistake": "Using the number of rows as the number of independent observations when the rows overlap in time.",
+          "check_yourself": "Would 100 overlapping five-day returns contain the information of 100 independent five-day returns?"
+        },
+        {
+          "id": "stats-05-p3",
+          "title": "More data do not automatically remove bias",
+          "explanation": "A large, systematically selected sample can be precise about the wrong population. Survivorship filtering, missing failed entities and non-random data exclusions can shift estimates. Dependence and regime change affect whether past observations represent the target setting. Document the sampling frame and missingness before calculating an uncertainty interval.",
+          "formula": "Mean squared estimation error = variance of estimator + squared bias, when these quantities exist.",
+          "assumptions": [
+            "The estimator and target parameter refer to a defined population or data-generating process."
+          ],
+          "common_mistake": "Equating a narrow standard error with an unbiased or representative estimate.",
+          "check_yourself": "What population is absent from your dataset, and could its absence change the estimate?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Assume 100 independent observations from a stable population with known standard deviation 20 basis points. Find the standard error of their mean and the sample size needed to halve it.",
+        "steps": [
+          "SE=20/sqrt(100)=2 basis points.",
+          "To target 1 basis point, solve 20/sqrt(n)=1.",
+          "sqrt(n)=20, so n=400 independent observations.",
+          "The larger sample is four times the original; dependence would require a different calculation."
+        ],
+        "answer": "SE=2 basis points; 400 independent observations target SE=1 basis point.",
+        "interpretation": "The result concerns the uncertainty in a mean, not the dispersion of the next individual observation."
+      },
+      "questions": [
+        {
+          "id": "stats-05-q1",
+          "type": "numeric",
+          "prompt": "Under the iid finite-variance model, a sample standard deviation is 30 basis points and n=144. What is the estimated standard error of the mean?",
+          "knowledge_point_ids": [
+            "stats-05-p2"
+          ],
+          "answer": 2.5,
+          "absolute_tolerance": 1e-06,
+          "unit": "basis points",
+          "hint": "sqrt(144)=12.",
+          "explanation": "30/sqrt(144)=30/12=2.5 basis points. This estimate does not correct for serial dependence or sampling bias.",
+          "remediation": "Name the estimator first, then divide observation-level standard deviation by sqrt(n)."
+        },
+        {
+          "id": "stats-05-q2",
+          "type": "multiple_choice",
+          "prompt": "Which problem is not solved merely by increasing the number of observations from the same biased sampling process?",
+          "knowledge_point_ids": [
+            "stats-05-p3"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Random fluctuation of an iid sample mean."
+            },
+            {
+              "id": "b",
+              "text": "The standard error under a valid iid model."
+            },
+            {
+              "id": "c",
+              "text": "Excluding all firms that failed before the collection date."
+            },
+            {
+              "id": "d",
+              "text": "Monte Carlo noise in an independent simulation average."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "Precision and representativeness are different properties.",
+          "explanation": "Systematic survivorship exclusion changes the sampled population. More observations from that same restricted population do not restore the missing failures.",
+          "remediation": "Separate bias in who gets sampled from random fluctuation within the sample."
+        },
+        {
+          "id": "stats-05-q3",
+          "type": "short_response",
+          "prompt": "A colleague reports a tiny standard error from daily overlapping 20-day returns on surviving companies and claims that a large row count guarantees a normal sampling distribution of the mean. Explain why that guarantee fails, identify the separate selection issue, and propose repairs.",
+          "knowledge_point_ids": [
+            "stats-05-p1",
+            "stats-05-p2",
+            "stats-05-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Identifies overlap-induced dependence, explains why the iid CLT and s/sqrt(n) do not follow merely from a large row count, and distinguishes the mean sampling distribution from individual returns.",
+              "points": 1
+            },
+            {
+              "criterion": "Identifies survivorship selection as potential bias rather than ordinary sampling variance.",
+              "points": 1
+            },
+            {
+              "criterion": "Proposes an appropriate time/dependence-aware uncertainty method and a point-in-time universe or explicit scope limitation.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The overlapping return windows induce dependence, so neither the iid standard-error formula nor its iid CLT justification follows merely from having many rows. A normal approximation for the sampling distribution of the mean needs suitable conditions; it does not make individual returns normal. Restricting the universe to survivors can separately bias the target estimate. I would rebuild a point-in-time universe including exits where possible, state the target population, and use a justified dependence-aware method such as suitable block resampling or long-run variance estimation.",
+          "hint": "One issue changes how rows relate; the other changes which rows exist.",
+          "explanation": "Dependence and selection are different problems and require different repairs.",
+          "remediation": "Draw two adjacent return windows and list the missing entities before discussing any standard error."
+        }
+      ],
+      "mentor_prompt": "Ask a mentor to challenge the word “independent” in your data description. Defend it or revise the uncertainty calculation.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "openintro",
+        "nist-confidence",
+        "nist-autocorrelation"
+      ]
+    },
+    {
+      "id": "stats-06",
+      "order": 6,
+      "title": "Build and interpret an uncertainty interval",
+      "stage": "Inference",
+      "prerequisites": [
+        "stats-05"
+      ],
+      "estimated_minutes": 55,
+      "objectives": [
+        "Calculate a one-sample t confidence interval.",
+        "Use repeated-sampling interpretation correctly.",
+        "Separate confidence intervals from prediction intervals and bias analysis."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-06-p1",
+          "title": "A t interval estimates a population mean",
+          "explanation": "When a normal population’s standard deviation is unknown, estimate it from the sample and use a t critical value with n−1 degrees of freedom. The interval is sample mean plus or minus a critical value times standard error. Normality gives exact finite-sample coverage for this model; approximate use beyond it requires judgment about tails, sample size and dependence.",
+          "formula": "Two-sided interval: mean(x) ± t_(1−alpha/2,n−1)×s/sqrt(n).",
+          "assumptions": [
+            "For exact coverage: a random iid sample from a normal population, n≥2, with nonzero finite variance.",
+            "The confidence level is chosen before examining the desired conclusion."
+          ],
+          "common_mistake": "Using a standard normal critical value automatically when the population variance is estimated from a small sample.",
+          "check_yourself": "What are the estimator, standard error, critical value and degrees of freedom in your calculation?"
+        },
+        {
+          "id": "stats-06-p2",
+          "title": "Confidence describes a procedure, not a random fixed parameter",
+          "explanation": "In repeated sampling under the assumptions, a 95% confidence procedure covers the fixed population mean in 95% of samples. Once one interval is observed, classical frequentist probability does not assign a 95% chance to that fixed mean being inside it. A Bayesian credible interval has a different construction and interpretation involving a prior and likelihood.",
+          "formula": "Coverage statement: P_theta(theta lies in I(X))=0.95 for a correctly calibrated procedure, with randomness in X.",
+          "assumptions": [
+            "Interpretation is tied to the specified procedure and model.",
+            "The data and interval have not been selected after trying many alternatives without accounting for that selection."
+          ],
+          "common_mistake": "Saying that 95% of future observations must lie inside a 95% confidence interval for the mean.",
+          "check_yourself": "What changes across repetitions: the parameter, the sample, or both?"
+        },
+        {
+          "id": "stats-06-p3",
+          "title": "Prediction adds new-observation uncertainty",
+          "explanation": "An interval for a mean addresses estimation uncertainty. A prediction interval for a new observation also includes the observation’s own variability and is usually wider. Neither interval automatically accounts for selection bias, measurement error, regime changes or a wrong model. Increasing n shrinks a mean’s estimation error but does not eliminate the volatility of an individual future outcome.",
+          "formula": "For an iid normal sample, a one-new-observation interval is mean(x) ± t×s×sqrt(1+1/n).",
+          "assumptions": [
+            "The new observation comes from the same independent normal process for this stated prediction formula.",
+            "Model and data-selection errors require separate analysis."
+          ],
+          "common_mistake": "Using a tight confidence interval for an average as a tight bound on the next realized return.",
+          "check_yourself": "Which uncertainty remains even if the population mean becomes known exactly?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "An iid normal sample has n=25, sample mean 5 basis points and sample standard deviation 10 basis points. Use t=2.064 for a two-sided approximately 95% interval.",
+        "steps": [
+          "SE=10/sqrt(25)=2 basis points.",
+          "Margin=2.064×2=4.128 basis points.",
+          "Lower endpoint=5−4.128=0.872; upper endpoint=5+4.128=9.128.",
+          "State that the interval estimates the population mean under the model, not individual future returns."
+        ],
+        "answer": "[0.872, 9.128] basis points.",
+        "interpretation": "The critical value is rounded. A positive lower bound under this model is not a guarantee of positive future realized performance."
+      },
+      "questions": [
+        {
+          "id": "stats-06-q1",
+          "type": "numeric",
+          "prompt": "For n=16, sample mean 4 basis points and sample standard deviation 8 basis points, use t=2.131. What is the upper endpoint of the two-sided interval?",
+          "knowledge_point_ids": [
+            "stats-06-p1"
+          ],
+          "answer": 8.262,
+          "absolute_tolerance": 1e-06,
+          "unit": "basis points",
+          "hint": "The upper endpoint adds, rather than subtracts, the margin.",
+          "explanation": "SE=8/4=2; upper endpoint=4+2.131×2=8.262 basis points.",
+          "remediation": "Calculate the margin first and keep the data and standard error in the same units."
+        },
+        {
+          "id": "stats-06-q2",
+          "type": "multiple_choice",
+          "prompt": "What does a correctly calibrated 95% frequentist confidence procedure mean?",
+          "knowledge_point_ids": [
+            "stats-06-p2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "95% of individual future returns lie in every calculated interval."
+            },
+            {
+              "id": "b",
+              "text": "The observed fixed interval assigns probability 0.95 to the fixed parameter."
+            },
+            {
+              "id": "c",
+              "text": "Across repeated samples, about 95% of the intervals cover the fixed parameter."
+            },
+            {
+              "id": "d",
+              "text": "There is a 95% probability that the fitted model is correct."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "Identify what would change if you repeated the sampling procedure.",
+          "explanation": "The probability statement concerns repeated random intervals. It is not a probability that the model is correct or a prediction statement about individual outcomes.",
+          "remediation": "Draw ten hypothetical samples with ten different intervals and one common fixed parameter."
+        },
+        {
+          "id": "stats-06-q3",
+          "type": "short_response",
+          "prompt": "A sample mean has a narrow confidence interval, and a teammate promises that next month’s outcome will lie in it. Correct the statement and describe other uncertainty that remains.",
+          "knowledge_point_ids": [
+            "stats-06-p2",
+            "stats-06-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Distinguishes uncertainty in the estimated mean from variability of a new observation.",
+              "points": 1
+            },
+            {
+              "criterion": "States the repeated-sampling coverage interpretation and assumptions.",
+              "points": 1
+            },
+            {
+              "criterion": "Mentions model instability or bias not automatically covered by the interval.",
+              "points": 1
+            }
+          ],
+          "model_answer": "The confidence interval concerns the fixed population mean under the sampling assumptions: across repeated samples, the calibrated procedure covers that mean in about 95% of cases for a 95% interval. It does not bound the next observation. A prediction interval must add new-outcome variability, and even that depends on the process remaining applicable. Bias, selection and regime changes require separate investigation.",
+          "hint": "Ask whether the target is a parameter or an observation.",
+          "explanation": "Different questions need different intervals; small estimation error does not remove outcome risk.",
+          "remediation": "Label the target on a sketch: population mean versus a future random draw."
+        }
+      ],
+      "mentor_prompt": "Explain a confidence interval to someone without using “there is a 95% chance the true mean is inside this interval.” Then explain a prediction interval.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-confidence",
+        "nist-tests"
+      ]
+    },
+    {
+      "id": "stats-07",
+      "order": 7,
+      "title": "Test hypotheses without turning noise into discoveries",
+      "stage": "Inference",
+      "prerequisites": [
+        "stats-06"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "State a null, alternative and test statistic before examining results.",
+        "Interpret a p-value and distinguish statistical from practical significance.",
+        "Account for a family of attempted hypotheses."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-07-p1",
+          "title": "A test compares observed evidence with a specified null",
+          "explanation": "A hypothesis test specifies a null model, a statistic, and outcomes counted as at least as extreme as the observed one. The p-value is a probability of such outcomes under that null model. It is not the probability that the null is true. One-sided and two-sided tests ask different questions and must not be switched opportunistically after seeing the sign.",
+          "formula": "For a zero-mean one-sample t test: t=(sample mean −0)/(s/sqrt(n)); use the null t distribution when its assumptions apply.",
+          "assumptions": [
+            "The null model and extremeness rule are defined before inspection.",
+            "Exact classical t calibration needs iid normal observations with unknown finite variance."
+          ],
+          "common_mistake": "Interpreting p=0.03 as a 3% probability that the null is true.",
+          "check_yourself": "What data patterns were counted as extreme when the p-value was calculated?"
+        },
+        {
+          "id": "stats-07-p2",
+          "title": "Errors, power and meaningful effects are separate",
+          "explanation": "A type-I error rejects a true null; a type-II error fails to reject a false one. Power is the probability of rejecting at a specified alternative effect. A large sample can make a negligible effect statistically detectable. A non-significant result can reflect low power and is not proof of no effect. Report effect sizes, uncertainty, and a pre-specified practically meaningful threshold.",
+          "formula": "Power at effect delta =1−P(type-II error at delta). A significance level alpha controls type-I error under the stated calibration.",
+          "assumptions": [
+            "Power depends on effect size, variance, design, sample size and test.",
+            "The statistical target and meaningful effect threshold are specified."
+          ],
+          "common_mistake": "Equating statistical significance with an economically useful or causal result.",
+          "check_yourself": "How large would an effect need to be to matter after the relevant implementation costs?"
+        },
+        {
+          "id": "stats-07-p3",
+          "title": "A search creates a family of tests",
+          "explanation": "Trying many variants and reporting only the best p-value inflates false-discovery risk. For m tests, Bonferroni uses alpha/m for each test to bound familywise error by alpha without requiring independence. Under independent true-null tests each at alpha, the chance of at least one false rejection is 1−(1−alpha)^m. Corrections must include attempted variants, not just the ones eventually published.",
+          "formula": "Bonferroni per-test threshold=alpha/m; independent-null familywise error=1−(1−alpha)^m.",
+          "assumptions": [
+            "The family is defined transparently and p-values are valid for their individual nulls.",
+            "The exact 1−(1−alpha)^m expression assumes independent tests; the Bonferroni bound does not."
+          ],
+          "common_mistake": "Treating a selected winning strategy’s unadjusted p-value as if it came from one pre-planned test.",
+          "check_yourself": "How many parameters, universes, filters and outcome definitions were tried?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Twenty independent tests have true nulls and each uses a 0.05 rejection level. Compare the unadjusted familywise error with a Bonferroni threshold.",
+        "steps": [
+          "The probability of no false rejection is 0.95^20≈0.3584859.",
+          "The probability of at least one is 1−0.95^20≈0.6415141.",
+          "For familywise alpha 0.05, the Bonferroni threshold is 0.05/20=0.0025 per test.",
+          "Bonferroni bounds the familywise error under valid tests even when they are dependent; the 64.15% calculation above uses independence."
+        ],
+        "answer": "Unadjusted familywise error≈64.1514%; Bonferroni threshold 0.0025.",
+        "interpretation": "The example explains a search penalty, not a universal recommendation that one correction suits every research design."
+      },
+      "questions": [
+        {
+          "id": "stats-07-q1",
+          "type": "numeric",
+          "prompt": "You predefine a family of 10 tests and choose familywise alpha=0.05. What is the Bonferroni per-test p-value threshold?",
+          "knowledge_point_ids": [
+            "stats-07-p3"
+          ],
+          "answer": 0.005,
+          "absolute_tolerance": 1e-06,
+          "unit": "p-value threshold",
+          "hint": "Use alpha/m.",
+          "explanation": "Divide 0.05 by 10 to obtain 0.005. This is a per-test threshold, not a posterior probability.",
+          "remediation": "List the full family of attempted hypotheses before dividing the error budget."
+        },
+        {
+          "id": "stats-07-q2",
+          "type": "multiple_choice",
+          "prompt": "A test produces p=0.08 at a preselected 0.05 significance level. Which conclusion is justified by that fact alone?",
+          "knowledge_point_ids": [
+            "stats-07-p1"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "The null has an 8% chance of being true."
+            },
+            {
+              "id": "b",
+              "text": "The null is proved true."
+            },
+            {
+              "id": "c",
+              "text": "The procedure does not reject the null at 0.05."
+            },
+            {
+              "id": "d",
+              "text": "The effect is definitely too small to matter."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "Compare the p-value with the preselected threshold without changing it.",
+          "explanation": "Not rejecting is a decision under a rule; it does not prove the null or determine practical importance. Effect estimates, intervals and power add essential context.",
+          "remediation": "Separate the test decision from claims about truth and effect size."
+        },
+        {
+          "id": "stats-07-q3",
+          "type": "short_response",
+          "prompt": "A researcher tried 200 variants, kept the strongest result, and wants to treat its p=0.02 as discovery evidence. Propose a mentoring response that addresses the search, the size of the effect, and the design of an informative follow-up study.",
+          "knowledge_point_ids": [
+            "stats-07-p1",
+            "stats-07-p2",
+            "stats-07-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Recognizes selection across the full attempted family and does not treat 0.02 as a single preplanned test.",
+              "points": 1
+            },
+            {
+              "criterion": "Requests the complete experiment log and effect estimates with appropriate multiplicity/selection analysis; distinguishes a small p-value from a practically meaningful effect.",
+              "points": 1
+            },
+            {
+              "criterion": "Calls for genuinely new held-out or prospective evaluation with fixed choices and plans sensitivity or power for a predeclared meaningful effect rather than treating non-rejection as proof of no effect.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would ask for the full search log, including discarded variants and outcome choices. The reported p-value is selected, so I would analyze multiplicity or selection and report effect sizes and uncertainty. I would define a practically meaningful effect, freeze the candidate and evaluation metric, and plan sufficient follow-up sensitivity or power under explicit assumptions using genuinely new data. A non-rejection in an underpowered follow-up would not prove absence of an effect. Any trading interpretation must also justify implementation costs.",
+          "hint": "The hypothesis family includes more than the one line shown in a presentation.",
+          "explanation": "A transparent research process distinguishes exploration from confirmation.",
+          "remediation": "Reconstruct every decision influenced by the data and identify what information remains unused."
+        }
+      ],
+      "mentor_prompt": "Write an analysis plan before loading outcomes: target, test family, effect size, split, stopping rule and interpretation. Ask a mentor to look for hidden researcher choices.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "openintro",
+        "nist-tests"
+      ]
+    },
+    {
+      "id": "stats-08",
+      "order": 8,
+      "title": "Fit a regression and explain what it estimates",
+      "stage": "Modeling",
+      "prerequisites": [
+        "stats-03",
+        "stats-07"
+      ],
+      "estimated_minutes": 65,
+      "objectives": [
+        "Derive a simple ordinary-least-squares line from centered data.",
+        "Interpret coefficients with explicit units.",
+        "Distinguish fit, prediction and causality."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-08-p1",
+          "title": "OLS minimizes squared residuals",
+          "explanation": "For a line y=alpha+beta x, a residual is observed y minus fitted y. Ordinary least squares chooses coefficients that minimize the sum of squared residuals. With an intercept, the fitted line passes through the sample means. A unique simple-regression slope needs variation in x; a constant regressor cannot identify a separate slope and intercept.",
+          "formula": "beta_hat=sum((x_i−x_bar)(y_i−y_bar))/sum((x_i−x_bar)²); alpha_hat=y_bar−beta_hat x_bar.",
+          "assumptions": [
+            "The denominator is positive and observations are finite.",
+            "This is an algebraic fitting criterion; statistical assumptions are additional."
+          ],
+          "common_mistake": "Reversing fitted minus observed residuals inconsistently, or dividing by zero when x has no variation.",
+          "check_yourself": "Can you compute one fitted value and residual by hand and check their sum?"
+        },
+        {
+          "id": "stats-08-p2",
+          "title": "Coefficient interpretation depends on units and exogeneity",
+          "explanation": "A slope describes the change in the fitted conditional mean for one unit of x within the specified model. Its unit is y-units per x-unit. Interpreting a coefficient as an unbiased structural effect requires stronger conditions, including an appropriate specification and a zero conditional mean error. Normality is not required merely to calculate OLS or for its standard exogeneity-based unbiasedness result.",
+          "formula": "Model: Y=alpha+beta X+epsilon; a key exogeneity condition is E[epsilon|X]=0.",
+          "assumptions": [
+            "For a structural interpretation, relevant confounding, simultaneity and measurement issues must be addressed.",
+            "Prediction and coefficient interpretation are tied to the training population and range."
+          ],
+          "common_mistake": "Calling every regression slope causal or assuming normal residuals remove confounding.",
+          "check_yourself": "What omitted factor could affect both x and y?"
+        },
+        {
+          "id": "stats-08-p3",
+          "title": "R-squared is an in-sample comparison, not a certificate",
+          "explanation": "With an intercept, R² compares squared residual error with variation around the sample mean. It describes in-sample fit. More flexible models can improve in-sample fit without improving new-data predictions. Extrapolation, regime changes, data leakage and a weak baseline can make a high R² unhelpful for the actual decision.",
+          "formula": "R²=1−SSE/SST, where SSE=sum(e_i²), SST=sum((y_i−y_bar)²), and SST>0.",
+          "assumptions": [
+            "The stated interpretation uses ordinary in-sample OLS with an intercept.",
+            "Out-of-sample R² can be negative and does not share the same 0-to 1 guarantee."
+          ],
+          "common_mistake": "Using a high in-sample R² as proof of a causal or tradable relationship.",
+          "check_yourself": "What out-of-sample baseline and time split would make your fit assessment relevant?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Fit a line to synthetic pairs(1,2),(2,3),(3,7). Compute the slope, intercept and residuals.",
+        "steps": [
+          "The sample means are x_bar=2 and y_bar=4.",
+          "Centered cross-product sum is(−1)(−2)+0(−1)+1(3)=5.",
+          "Centered x-square sum is 1+0+1=2, so beta_hat=5/2=2.5.",
+          "alpha_hat=4−2.5×2=−1. Predictions are 1.5,4,6.5.",
+          "Residuals are 0.5,−1,0.5; SSE=0.25+1+0.25=1.5. SST=4+1+9=14; R²=1−1.5/14≈0.892857."
+        ],
+        "answer": "Fitted line y_hat=−1+2.5 x; residuals(0.5,−1,0.5); R²≈0.892857.",
+        "interpretation": "Three synthetic observations illustrate the arithmetic. They do not support a credible causal conclusion or stable extrapolation."
+      },
+      "questions": [
+        {
+          "id": "stats-08-q1",
+          "type": "numeric",
+          "prompt": "For observations (x,y)=(0,2), (1,2), (2,6), a candidate line is y_hat=1+2x. What is the sum of squared residuals, the objective OLS would minimize when choosing the coefficients?",
+          "knowledge_point_ids": [
+            "stats-08-p1"
+          ],
+          "answer": 3,
+          "absolute_tolerance": 1e-06,
+          "unit": "squared y-units",
+          "hint": "Compute y minus the candidate prediction for each row, square those residuals, then add them.",
+          "explanation": "The candidate predictions are 1, 3 and 5. Residuals are 1, −1 and 1, so SSE=1²+(−1)²+1²=3. This evaluates a candidate line; it does not claim that these candidate coefficients minimize SSE.",
+          "remediation": "Keep observed values and predictions in separate columns. Residual signs disappear only after squaring, so do not sum the signed residuals as the objective."
+        },
+        {
+          "id": "stats-08-q2",
+          "type": "multiple_choice",
+          "prompt": "Which statement about OLS is correct?",
+          "knowledge_point_ids": [
+            "stats-08-p2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Normality alone makes the slope causal."
+            },
+            {
+              "id": "b",
+              "text": "A slope can be calculated without normal errors, but causal interpretation needs additional design assumptions."
+            },
+            {
+              "id": "c",
+              "text": "High R² guarantees low future prediction error."
+            },
+            {
+              "id": "d",
+              "text": "The intercept is always economically meaningful even far outside the observed range."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Ask which part of OLS is a calculation and which part is an assumption.",
+          "explanation": "OLS is an optimization rule. Error and design assumptions govern inference and interpretation; normality alone does not remove confounding.",
+          "remediation": "Label each claim as algebra, statistical inference, prediction or causal interpretation."
+        },
+        {
+          "id": "stats-08-q3",
+          "type": "short_response",
+          "prompt": "A fitted feature has a large positive slope and high in-sample R². Explain what you would check before describing it as a useful predictive relation.",
+          "knowledge_point_ids": [
+            "stats-08-p2",
+            "stats-08-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "States coefficient units and target horizon.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks information availability, out-of-sample comparison and extrapolation or regime shifts.",
+              "points": 1
+            },
+            {
+              "criterion": "Avoids a causal claim without identifying assumptions and evaluates residual/model limitations.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would state the feature and target units and the forecast horizon, confirm the feature was available at prediction time, and compare against a simple baseline on later unused observations. I would inspect residual structure and changes in the relation. I would not call the slope causal without a credible identification argument.",
+          "hint": "Focus on the prediction that could actually have been made at the time.",
+          "explanation": "A coefficient and a fit statistic are starting points for validation, not its conclusion.",
+          "remediation": "Write a one-paragraph model card listing target, timing, baseline, evaluation split and failure modes."
+        }
+      ],
+      "mentor_prompt": "Reproduce the three-point OLS fit without a library, then use a library and reconcile every number. Explain what the software output does not tell you.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-regression",
+        "nist-diagnostics"
+      ]
+    },
+    {
+      "id": "stats-09",
+      "order": 9,
+      "title": "Diagnose regression failures rather than decorating a fit",
+      "stage": "Modeling",
+      "prerequisites": [
+        "stats-08"
+      ],
+      "estimated_minutes": 60,
+      "objectives": [
+        "Use residual patterns to question variance and independence assumptions.",
+        "Calculate residual degrees of freedom.",
+        "Separate uncertainty corrections from bias and specification repairs."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-09-p1",
+          "title": "Residuals expose missed structure",
+          "explanation": "Plot residuals against fitted values, predictors and time. A curved mean pattern suggests a misspecified mean relation; a widening spread suggests heteroskedasticity; runs or autocorrelation suggest dependence. These are diagnostic clues, not automatic proofs or mechanical repair rules. Preserve the timing of observations when inspecting a quant dataset.",
+          "formula": "Residual e_i=y_i−y_hat_i; residual plots inspect location, scale and dependence separately.",
+          "assumptions": [
+            "Residual diagnostics refer to the fitted model and the observed sample.",
+            "A small sample has limited power to reveal problems."
+          ],
+          "common_mistake": "Looking only at a histogram and ignoring how residuals change with fitted value or time.",
+          "check_yourself": "Which plot would reveal a widening residual spread that a histogram could hide?"
+        },
+        {
+          "id": "stats-09-p2",
+          "title": "Residual degrees of freedom count fitted parameters",
+          "explanation": "For ordinary linear regression with n observations and p linearly independent fitted coefficients, including the intercept, residual degrees of freedom are n−p. Under the classical common-variance model, SSE/(n−p) estimates error variance. The square root is residual standard error. Very small residual degrees of freedom make uncertainty estimates unstable.",
+          "formula": "df_resid=n−p; s_e²=SSE/(n−p); residual standard error=sqrt(s_e²).",
+          "assumptions": [
+            "The design has full column rank and n>p.",
+            "The usual unbiased error-variance interpretation assumes zero-mean uncorrelated errors with common variance and a correctly specified linear mean."
+          ],
+          "common_mistake": "Forgetting to count the intercept or confusing error variance with residual standard error.",
+          "check_yourself": "What changes in the denominator if you add one predictor and keep the same observations?"
+        },
+        {
+          "id": "stats-09-p3",
+          "title": "Robust standard errors do not cure biased models",
+          "explanation": "Heteroskedasticity-consistent covariance estimators adjust uncertainty under appropriate exogeneity and large-sample conditions. Serial dependence may require a suitable HAC or cluster approach instead. These methods do not restore missing information, fix leakage or make endogenous regressors exogenous. Collinearity can inflate coefficient uncertainty even when predictions remain relatively stable.",
+          "formula": "A covariance estimator changes reported coefficient uncertainty; it does not automatically change beta_hat or remove E[epsilon|X]≠0.",
+          "assumptions": [
+            "The chosen covariance method must match dependence and sampling structure.",
+            "Small-sample behavior and model specification still require review."
+          ],
+          "common_mistake": "Announcing that a model is fixed after checking a robust-standard-errors option.",
+          "check_yourself": "Does the proposed repair address mean bias, changing variance, dependence, or none of these?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "Use the previous lesson’s three-point regression: residuals 0.5,−1,0.5, with an intercept and one slope. Calculate residual error variance and standard error.",
+        "steps": [
+          "SSE=0.5²+(−1)²+0.5²=1.5.",
+          "There are n=3 observations and p=2 coefficients, so df=1.",
+          "The classical error-variance estimate is 1.5/1=1.5 y-units².",
+          "Residual standard error is sqrt(1.5)≈1.224744871 y-units.",
+          "One residual degree of freedom is far too little information for confident diagnostic claims."
+        ],
+        "answer": "Estimated error variance 1.5; residual standard error≈1.224745; residual df 1.",
+        "interpretation": "Correct arithmetic can coexist with weak statistical evidence. The tiny sample is a warning about estimation stability."
+      },
+      "questions": [
+        {
+          "id": "stats-09-q1",
+          "type": "numeric",
+          "prompt": "A full-rank OLS regression has n=12 observations, p=3 fitted coefficients including the intercept, and SSE=18. Calculate the classical residual error-variance estimate.",
+          "knowledge_point_ids": [
+            "stats-09-p2"
+          ],
+          "answer": 2,
+          "absolute_tolerance": 1e-06,
+          "unit": "squared response units",
+          "hint": "Count the intercept among the fitted coefficients.",
+          "explanation": "Residual df=12−3=9. Divide SSE by 9:18/9=2. Its square root, not requested here, would be the residual standard error.",
+          "remediation": "Write n, p, df and the requested variance-versus-standard-deviation quantity on separate lines."
+        },
+        {
+          "id": "stats-09-q2",
+          "type": "multiple_choice",
+          "prompt": "You discover an important omitted variable correlated with an included predictor. Which statement is correct?",
+          "knowledge_point_ids": [
+            "stats-09-p3"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Heteroskedasticity-robust standard errors automatically remove the coefficient bias."
+            },
+            {
+              "id": "b",
+              "text": "Increasing the plot resolution solves the problem."
+            },
+            {
+              "id": "c",
+              "text": "A covariance correction alone does not repair the omitted-variable identification problem."
+            },
+            {
+              "id": "d",
+              "text": "Normal residuals prove no bias remains."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "Ask whether the issue changes the coefficient target or only its estimated precision.",
+          "explanation": "The omitted variable may violate exogeneity. A standard-error correction changes uncertainty calculations, not the underlying missing-variable problem.",
+          "remediation": "Diagnose the conditional-mean assumption separately from the error-variance assumption."
+        },
+        {
+          "id": "stats-09-q3",
+          "type": "short_response",
+          "prompt": "Residuals widen with fitted values and also form long runs over time. Propose a diagnosis and evaluation plan without asserting that one checkbox solves it.",
+          "knowledge_point_ids": [
+            "stats-09-p1",
+            "stats-09-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Identifies possible heteroskedasticity and serial dependence as separate issues.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks mean specification, timestamps and data quality before selecting an uncertainty method.",
+              "points": 1
+            },
+            {
+              "criterion": "Suggests a suitable dependence-aware covariance or resampling approach and validates performance on later data.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would inspect residuals against fitted values and time, check the mean specification and data construction, and quantify remaining dependence. I would consider an uncertainty estimator or block resampling method appropriate to both variance changes and serial structure, documenting its assumptions. I would evaluate the revised model on later unused data rather than judge it only by the same residual plots.",
+          "hint": "Separate the conditional mean, conditional variance and cross-time relationship.",
+          "explanation": "Diagnostic evidence guides the next experiment; it does not certify a model.",
+          "remediation": "For each pattern, name the violated assumption and explain whether your proposed method addresses it."
+        }
+      ],
+      "mentor_prompt": "Bring three plots to the mentor: residual versus fitted, residual versus time, and a lag plot. For each, state a competing explanation and a discriminating check.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-diagnostics",
+        "nist-regression",
+        "nist-autocorrelation"
+      ]
+    },
+    {
+      "id": "stats-10",
+      "order": 10,
+      "title": "Respect time order and understand a simple AR model",
+      "stage": "Modeling",
+      "prerequisites": [
+        "stats-05",
+        "stats-09"
+      ],
+      "estimated_minutes": 65,
+      "objectives": [
+        "Define weak stationarity using moments.",
+        "Compute an AR(1) mean and conditional forecasts.",
+        "Distinguish stationarity, zero autocorrelation and independence."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-10-p1",
+          "title": "Stationarity is an assumption about a process",
+          "explanation": "Weak stationarity requires a constant finite mean, a constant finite variance and autocovariance depending on lag rather than calendar time. A plot can reveal obvious changes, but cannot prove stationarity. A trending level may need a carefully justified transformation, differencing or explicit trend model. Stationarity does not mean observations are independent.",
+          "formula": "Weak stationarity: E[X_t]=mu; Cov(X_t,X_(t−h))=gamma(h), with finite second moments.",
+          "assumptions": [
+            "The weak-stationarity definition requires finite second moments.",
+            "Transformations must preserve a meaningful target and are not automatically justified by a test result."
+          ],
+          "common_mistake": "Treating a flat-looking short plot as proof that the data-generating process is stationary.",
+          "check_yourself": "Would a series with constant mean but a permanent variance break be weakly stationary?"
+        },
+        {
+          "id": "stats-10-p2",
+          "title": "AR(1) combines persistence with innovation",
+          "explanation": "In X_t=c+phi X_(t−1)+epsilon_t, the next value combines a constant, a fraction of the last value and a new innovation. With |phi|<1 and the stationary solution, zero-mean innovations of common finite variance that are uncorrelated across time give mean c/(1−phi) and variance sigma_epsilon²/(1−phi²). To interpret the recursive forecast as a conditional mean, additionally require each innovation to have conditional mean zero given all earlier available information. Zero correlation alone only justifies the best linear forecast under these moment assumptions.",
+          "formula": "mu=c/(1−phi); Var(X)=sigma_epsilon²/(1−phi²). If E[epsilon_(t+1)|F_t]=0 at every date, E[X_(t+h)|F_t]=mu+phi^h(X_t−mu).",
+          "assumptions": [
+            "For the stationary moment formulas, innovations have zero mean, finite common variance and are uncorrelated across time; the causal solution makes each innovation uncorrelated with past values.",
+            "The stationary formulas require |phi|<1 and the stationary solution; finite arbitrary initialization can be transient.",
+            "For conditional mean forecasts, E[epsilon_(t+1)|F_t]=0 at every date, where F_t contains information available through time t. Innovations independent of the past with zero mean are a sufficient stronger condition.",
+            "Forecast calculations treat c and phi as known and omit parameter-estimation uncertainty."
+          ],
+          "common_mistake": "Confusing the intercept c with the long-run mean, applying stationary formulas when phi=1, or treating unconditional zero mean and zero correlation as sufficient for a conditional mean forecast.",
+          "check_yourself": "If phi is close to one, how quickly does a conditional forecast approach the long-run mean?"
+        },
+        {
+          "id": "stats-10-p3",
+          "title": "Serial structure changes both inference and validation",
+          "explanation": "An autocorrelation function compares a series with its lagged values. Absence of linear autocorrelation does not establish independence; nonlinear or volatility dependence can remain. In forecasting, training data must precede evaluation targets. Differencing or fitting a model does not authorize shuffling time or using revised future information.",
+          "formula": "rho(h)=Cov(X_t,X_(t−h))/Var(X_t) in a stationary finite-variance process.",
+          "assumptions": [
+            "Autocorrelations refer to a specified series and lag horizon.",
+            "Estimated correlations have sampling uncertainty and may change across regimes."
+          ],
+          "common_mistake": "Randomly shuffling dependent observations for a forward-time forecasting claim.",
+          "check_yourself": "What relationship might persist in squared returns even when raw-return autocorrelations look small?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "A stationary AR(1) model is X_t=2+0.6 X_(t−1)+epsilon_t. Its innovations are independent of the past, have zero mean and have standard deviation 2. Treat the model parameters as known. Given X_t=10, compute the long-run mean, variance and next two conditional mean forecasts.",
+        "steps": [
+          "Mean=2/(1−0.6)=5.",
+          "Innovation variance=2²=4; stationary variance=4/(1−0.6²)=4/0.64=6.25.",
+          "Because each future innovation has conditional mean zero given prior information, the one-step conditional mean forecast is 2+0.6×10=8.",
+          "Apply iterated conditional expectations: the two-step conditional mean forecast is 2+0.6×8=6.8; equivalently 5+0.6²×(10−5)=6.8."
+        ],
+        "answer": "Long-run mean 5; stationary variance 6.25; forecasts 8 and 6.8.",
+        "interpretation": "These are conditional means under the stated innovation assumptions and known parameters, not realized future values. The initial displacement decays because |0.6|<1. With only zero correlation, this recursion would instead identify the best linear forecast and need not equal the full conditional expectation."
+      },
+      "questions": [
+        {
+          "id": "stats-10-q1",
+          "type": "numeric",
+          "prompt": "Use X_t=2+0.6 X_(t−1)+epsilon_t with known parameters. Each innovation has conditional mean zero given all information available before it occurs. If the current value is −5, what is the two-step conditional mean forecast?",
+          "knowledge_point_ids": [
+            "stats-10-p2"
+          ],
+          "answer": 1.4,
+          "absolute_tolerance": 1e-06,
+          "unit": "X-units",
+          "hint": "Do not substitute the current value twice; feed the first forecast into the second.",
+          "explanation": "The conditional-mean-zero assumption removes the next innovation from the one-step expectation: 2+0.6×(−5)=−1. Iterated conditional expectations give the second forecast: 2+0.6×(−1)=1.4. It moves toward the stationary mean 5.",
+          "remediation": "Write each forecast in order. Set future conditional innovation means to zero using the stated assumption; unconditional zero means alone would not suffice."
+        },
+        {
+          "id": "stats-10-q2",
+          "type": "multiple_choice",
+          "prompt": "Which statement is correct?",
+          "knowledge_point_ids": [
+            "stats-10-p1"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Zero sample autocorrelation proves independence."
+            },
+            {
+              "id": "b",
+              "text": "Weak stationarity requires finite second moments and time-invariant first two moment structure."
+            },
+            {
+              "id": "c",
+              "text": "An AR(1) intercept always equals its stationary mean."
+            },
+            {
+              "id": "d",
+              "text": "Every price series becomes independent after one difference."
+            }
+          ],
+          "correct_choice_id": "b",
+          "hint": "Stationarity and independence are different properties.",
+          "explanation": "Weak stationarity is a moment condition. Zero correlation does not capture all dependence, the AR mean is c/(1−phi), and differencing does not guarantee independence.",
+          "remediation": "List exactly which moments and dependencies each claim concerns."
+        },
+        {
+          "id": "stats-10-q3",
+          "type": "short_response",
+          "prompt": "A quant fits a stationary AR(1) to a visibly trending price series and reports a stable long-run mean. Explain how you would review the analysis.",
+          "knowledge_point_ids": [
+            "stats-10-p1",
+            "stats-10-p2",
+            "stats-10-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Questions whether the modeled level has stable mean/variance and whether |phi|<1 is credible.",
+              "points": 1
+            },
+            {
+              "criterion": "Checks transformations, target definition, structural breaks and model residuals.",
+              "points": 1
+            },
+            {
+              "criterion": "Uses ordered out-of-sample evaluation and reports parameter/model uncertainty.",
+              "points": 1
+            }
+          ],
+          "model_answer": "I would inspect the level, transformations and time periods before accepting a stationary model. I would examine whether a stable mean and |phi|<1 are plausible, check residual structure and possible breaks, and compare an appropriate baseline on later data. A fitted mean is conditional on uncertain parameters and model assumptions, not proof of price mean reversion.",
+          "hint": "Ask whether a stationary mean exists under the fitted specification and whether the data support that specification.",
+          "explanation": "Model formulas should follow a defended process assumption rather than substitute for one.",
+          "remediation": "Plot levels, changes and candidate residuals; state which target each model predicts."
+        }
+      ],
+      "mentor_prompt": "Hand-calculate three forecast horizons, then explain what happens as phi approaches one. Discuss what parameter uncertainty the hand calculation has omitted.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-stationarity",
+        "nist-autocorrelation",
+        "fpp-arima"
+      ]
+    },
+    {
+      "id": "stats-11",
+      "order": 11,
+      "title": "Use bootstrap and Monte Carlo for the right uncertainty",
+      "stage": "Practice",
+      "prerequisites": [
+        "stats-05",
+        "stats-06",
+        "stats-10"
+      ],
+      "estimated_minutes": 65,
+      "objectives": [
+        "Distinguish empirical resampling from simulation under a model.",
+        "Calculate Monte Carlo standard error.",
+        "Recognize when iid resampling destroys relevant structure."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-11-p1",
+          "title": "Bootstrap resamples an empirical distribution",
+          "explanation": "The ordinary nonparametric bootstrap samples n observations with replacement from the n observed values and recomputes a statistic. Repeating this approximates its sampling behavior under an empirical plug-in model. Resampling with replacement is crucial. A short sample cannot represent an unseen tail or correct systematic selection bias merely by being resampled many times.",
+          "formula": "For b=1,…,B: draw n observed rows with replacement, compute theta*_b; bootstrap SE is the sample standard deviation of the theta*_b values.",
+          "assumptions": [
+            "The ordinary row bootstrap assumes a sampling structure for which iid resampling is appropriate.",
+            "The statistic and underlying distribution must satisfy conditions for the chosen bootstrap approximation."
+          ],
+          "common_mistake": "Sampling without replacement and calling the resulting permutations a bootstrap of a mean.",
+          "check_yourself": "If you only permute the same n rows, can their sample mean change?"
+        },
+        {
+          "id": "stats-11-p2",
+          "title": "Monte Carlo error is simulation error, not model uncertainty",
+          "explanation": "Monte Carlo draws from a specified probability model to approximate an expectation or another quantity. For an average of independent simulated values with finite variance, numerical standard error is sample standard deviation divided by sqrt(N). Four times as many paths halves that error. This does not account for wrong model structure, uncertain inputs or biased discretization.",
+          "formula": "Monte Carlo estimate=mean(g(X_i)); MCSE≈sd(g(X_i))/sqrt(N) for independent paths.",
+          "assumptions": [
+            "Simulated paths are independent for this simple MCSE formula and the payoff has finite variance.",
+            "Any time discretization or simulation bias is analyzed separately."
+          ],
+          "common_mistake": "Interpreting a tiny Monte Carlo standard error as a precise real-world model forecast.",
+          "check_yourself": "Which uncertainty shrinks when you add paths, and which uncertainties remain unchanged?"
+        },
+        {
+          "id": "stats-11-p3",
+          "title": "Preserve dependence and record reproducibility",
+          "explanation": "For serial data, a suitable block bootstrap can retain local dependence better than shuffling individual rows. Block length and nonstationarity require judgment. In simulations, record the random generator, seed, model parameters, sample size and estimand; use independent streams when required. A fixed seed enables replay but does not guarantee that the model or answer is correct.",
+          "formula": "Resampling unit should match the dependence structure; seed+generator+code+inputs support reproducibility.",
+          "assumptions": [
+            "The selected block or simulation scheme represents the intended dependence and process assumptions.",
+            "Results should be checked for sensitivity to simulation size and relevant design choices."
+          ],
+          "common_mistake": "Using an iid bootstrap for overlapping time-window observations without justification.",
+          "check_yourself": "What is the smallest unit you can resample without destroying the relation you need to preserve?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "An independent Monte Carlo simulation has 900 payoff draws with sample standard deviation 12 currency units. Estimate numerical standard error and the paths needed to target half that error.",
+        "steps": [
+          "MCSE≈12/sqrt(900)=12/30=0.4 currency units.",
+          "To target 0.2 with the same payoff variance, solve 12/sqrt(N)=0.2.",
+          "sqrt(N)=60, so N=3600 paths.",
+          "This is a numerical-error estimate; it does not include parameter uncertainty or discretization bias."
+        ],
+        "answer": "Estimated MCSE 0.4 currency units; approximately 3600 paths target 0.2.",
+        "interpretation": "The variance estimate itself is uncertain. Check convergence and model sensitivity rather than treating the target as a guarantee."
+      },
+      "questions": [
+        {
+          "id": "stats-11-q1",
+          "type": "numeric",
+          "prompt": "A simulation average uses 2500 independent draws with payoff standard deviation 10 currency units. What is its estimated Monte Carlo standard error?",
+          "knowledge_point_ids": [
+            "stats-11-p2"
+          ],
+          "answer": 0.2,
+          "absolute_tolerance": 1e-06,
+          "unit": "currency units",
+          "hint": "The square root of 2500 is 50.",
+          "explanation": "10/sqrt(2500)=10/50=0.2. The formula concerns the average over independent simulated values.",
+          "remediation": "Separate the simulated payoff standard deviation from uncertainty in its simulated average."
+        },
+        {
+          "id": "stats-11-q2",
+          "type": "multiple_choice",
+          "prompt": "What does increasing independent simulation paths from 1000 to 4000 approximately do, with fixed finite payoff variance?",
+          "knowledge_point_ids": [
+            "stats-11-p2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "It halves Monte Carlo standard error but does not automatically reduce model bias."
+            },
+            {
+              "id": "b",
+              "text": "It halves all real-world model uncertainty."
+            },
+            {
+              "id": "c",
+              "text": "It makes misspecified model assumptions true."
+            },
+            {
+              "id": "d",
+              "text": "It quarters Monte Carlo standard error."
+            }
+          ],
+          "correct_choice_id": "a",
+          "hint": "Track the square-root relationship.",
+          "explanation": "MCSE is proportional to 1/sqrt(N), so multiplying N by 4 divides it by 2. Model errors are separate.",
+          "remediation": "Write numerical error, parameter uncertainty and model bias in three separate columns."
+        },
+        {
+          "id": "stats-11-q3",
+          "type": "short_response",
+          "prompt": "You need uncertainty for a statistic from overlapping weekly returns sampled every day. Explain why resampling individual rows may fail. Describe a block-bootstrap alternative, including what is sampled with replacement, what is recomputed, and what you would record to make the study reproducible.",
+          "knowledge_point_ids": [
+            "stats-11-p1",
+            "stats-11-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Identifies overlap/serial dependence that iid row resampling would destroy.",
+              "points": 1
+            },
+            {
+              "criterion": "Proposes resampling suitable blocks with replacement, recomputing the target statistic for each replicate, and checking sensitivity to block length and stationarity assumptions.",
+              "points": 1
+            },
+            {
+              "criterion": "Records the estimand, sampling/block construction, data and code versions, generator/seed and replicate count; states that resampling cannot repair missing tails or selection bias.",
+              "points": 1
+            }
+          ],
+          "model_answer": "Adjacent rows share underlying daily returns, so iid row resampling breaks their dependence. For a process where block resampling is defensible, I would sample contiguous blocks with replacement, concatenate or truncate them to the desired replicate length under a stated scheme, and recompute the target statistic for each replicate. The variation across replicate statistics estimates sampling uncertainty under that scheme. I would investigate block-length sensitivity and whether nonstationarity invalidates the construction. I would retain the estimand, data, code, block rule, generator, seed and replicate count for replay. The bootstrap does not create unseen tail evidence or repair selection bias.",
+          "hint": "Specify the resampling unit, the replacement rule and the statistic computed once per replicate before discussing seeds.",
+          "explanation": "A bootstrap approximates sampling variability by repeatedly rebuilding an empirical sample and recomputing the estimator. Blocks can preserve local dependence, but their validity still depends on the time-series assumptions and chosen block scheme.",
+          "remediation": "Sketch one bootstrap replicate from blocks, label the repeated and omitted sections, then state which dependencies the scheme can and cannot preserve."
+        }
+      ],
+      "mentor_prompt": "Run a small simulation twice with the same seed and once with a different seed. Explain which variation is numerical and which conclusions still depend on the model.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "nist-bootstrap",
+        "fpp-toolbox"
+      ]
+    },
+    {
+      "id": "stats-12",
+      "order": 12,
+      "title": "Design an honest quant research handoff",
+      "stage": "Practice",
+      "prerequisites": [
+        "stats-07",
+        "stats-09",
+        "stats-10",
+        "stats-11"
+      ],
+      "estimated_minutes": 75,
+      "objectives": [
+        "Construct time-ordered training, validation and final-test roles.",
+        "Prevent availability, preprocessing and selection leakage.",
+        "Report forecast error and implementation assumptions in a reproducible model card."
+      ],
+      "knowledge_points": [
+        {
+          "id": "stats-12-p1",
+          "title": "Keep discovery and final evaluation separate",
+          "explanation": "Training estimates parameters; validation helps select models or settings; a final test evaluates choices that have already been frozen. For time forecasting, each evaluation target must occur after the information used to fit its predictor. Rolling-origin evaluation repeats this discipline over time. Once a test result influences redesign, that test is no longer untouched evidence for the new choice.",
+          "formula": "Rolling origin: fit using information available by time t, predict the stated horizon after t, then advance the origin.",
+          "assumptions": [
+            "The time split and evaluation horizon match the intended use.",
+            "Future labels and overlapping label windows are handled so training cannot contain evaluation outcomes."
+          ],
+          "common_mistake": "Repeatedly tuning against a final test set while continuing to call it unseen.",
+          "check_yourself": "Which decisions were influenced by each dataset split?"
+        },
+        {
+          "id": "stats-12-p2",
+          "title": "Leakage includes transformations and historical revisions",
+          "explanation": "Fit scaling, imputation, feature selection and other learned transformations inside each training fold. Use point-in-time universes and publication timestamps. A feature associated with period t may become available later; backdating it leaks information. Overlapping labels can cross a split, so the training set may need a horizon-aware gap or purge depending on the design.",
+          "formula": "Prediction inputs at t must be functions of information genuinely available at t; fitted preprocessing uses the training fold only.",
+          "assumptions": [
+            "Availability is defined for the actual decision time, including data and execution delays.",
+            "The split design reflects any overlapping outcomes and dependence."
+          ],
+          "common_mistake": "Scaling the entire dataset before splitting or using revised historical membership as if known at the time.",
+          "check_yourself": "Could the proposed prediction have been reproduced using only an archived snapshot from that date?"
+        },
+        {
+          "id": "stats-12-p3",
+          "title": "Evaluate a baseline, costs and uncertainty—not just a winning number",
+          "explanation": "Compare a forecasting model against a sensible predeclared baseline on the same observations and horizon. Report errors and their time pattern rather than only a mean score. If translating forecasts into a hypothetical trading study, explicitly define turnover, costs, delays, liquidity and risk constraints. An original classroom exercise is not evidence that a strategy will earn future returns.",
+          "formula": "MSE=mean((y−prediction)²); RMSE=sqrt(MSE). In a stated simple proportional-cost model, net return=gross return−cost_per_unit_turnover×turnover.",
+          "assumptions": [
+            "Metrics match the target and baseline comparison uses identical evaluation cases.",
+            "The simple cost equation assumes its stated turnover convention and ignores effects not explicitly modeled."
+          ],
+          "common_mistake": "Reporting gross performance while omitting costs, failed variants, a baseline or the uncertainty of the evaluation.",
+          "check_yourself": "What result would make you reject the model rather than redesign the evaluation?"
+        }
+      ],
+      "worked_example": {
+        "prompt": "An ordered evaluation produces forecast errors 2,−1 and 3 basis points. Compute RMSE. Separately, a hypothetical day earns 18 basis points gross with total traded notional/NAV turnover 1.2 and a proportional cost 5 basis points per unit turnover. Compute net return under that cost model.",
+        "steps": [
+          "Squared forecast errors are 4,1 and 9; MSE=(4+1+9)/3=14/3 basis-points².",
+          "RMSE=sqrt(14/3)≈2.160246899 basis points.",
+          "Trading cost=1.2×5=6 basis points under the explicitly stated total-traded-notional convention.",
+          "Net return=18−6=12 basis points.",
+          "Keep the forecast-error exercise and the trading-return exercise distinct; neither alone measures generalization uncertainty."
+        ],
+        "answer": "RMSE≈2.160247 basis points; modeled net return 12 basis points.",
+        "interpretation": "Three evaluation observations are illustrative, not a credible capacity or performance study. Real implementation may introduce additional costs and constraints."
+      },
+      "questions": [
+        {
+          "id": "stats-12-q1",
+          "type": "numeric",
+          "prompt": "Under the same proportional cost convention, gross return is 15 basis points, total traded notional/NAV turnover is 0.8 and cost is 4 basis points per unit turnover. What is net return?",
+          "knowledge_point_ids": [
+            "stats-12-p3"
+          ],
+          "answer": 11.8,
+          "absolute_tolerance": 1e-06,
+          "unit": "basis points",
+          "hint": "Subtract the modeled cost once; do not assume an extra round-trip factor.",
+          "explanation": "Cost=0.8×4=3.2 basis points; net=15−3.2=11.8 basis points. This is conditional on the stated cost convention.",
+          "remediation": "Write the turnover definition and cost unit before multiplying."
+        },
+        {
+          "id": "stats-12-q2",
+          "type": "multiple_choice",
+          "prompt": "Which workflow best supports an honest forward-time evaluation?",
+          "knowledge_point_ids": [
+            "stats-12-p1",
+            "stats-12-p2"
+          ],
+          "choices": [
+            {
+              "id": "a",
+              "text": "Normalize the entire dataset, randomly split rows, and report the best test score."
+            },
+            {
+              "id": "b",
+              "text": "Use later observations to revise an earlier feature timestamp."
+            },
+            {
+              "id": "c",
+              "text": "Fit preprocessing within each training window, use genuinely available inputs, and evaluate fixed choices on later data."
+            },
+            {
+              "id": "d",
+              "text": "Try many strategies on the final test set and report only the winner."
+            }
+          ],
+          "correct_choice_id": "c",
+          "hint": "A valid split is a property of the whole pipeline, not only the final estimator.",
+          "explanation": "The pipeline must respect time and information availability throughout, including preprocessing and selection. None of this guarantees future performance, but it makes the evaluation question coherent.",
+          "remediation": "Audit every transformation and model-selection decision for the latest timestamp it used."
+        },
+        {
+          "id": "stats-12-q3",
+          "type": "short_response",
+          "prompt": "Prepare a one-page research handoff for a new quant mentor. Describe the sections needed to make a forecasting experiment reproducible and open to criticism.",
+          "knowledge_point_ids": [
+            "stats-12-p1",
+            "stats-12-p2",
+            "stats-12-p3"
+          ],
+          "rubric": [
+            {
+              "criterion": "Defines target, horizon, units, universe, point-in-time inputs and missing-data treatment.",
+              "points": 1
+            },
+            {
+              "criterion": "Documents train/validation/test or rolling-origin design, preprocessing, baselines and every material search choice.",
+              "points": 1
+            },
+            {
+              "criterion": "Reports out-of-sample metrics, uncertainty, relevant costs/constraints, failure modes and reproducible artifacts.",
+              "points": 1
+            }
+          ],
+          "model_answer": "My handoff would state the target, horizon, universe, units and availability rules; identify data versions and exclusions; describe each time split and training-only transformation; list baselines and attempted variants; and report later-data errors with uncertainty and regime sensitivity. Any hypothetical trading layer would separately state costs, turnover, execution delays and constraints. I would attach code, parameters, seeds, environment details and a concise list of reasons the result might fail.",
+          "hint": "Explain what was known, what was chosen, what was tested and what remains uncertain.",
+          "explanation": "A mentor should be able to reproduce the experiment and challenge its assumptions without reverse-engineering a chart.",
+          "remediation": "Use the twelve lessons as an audit checklist: definitions, probability model, estimation, testing, fit, dependence and evaluation."
+        }
+      ],
+      "mentor_prompt": "Capstone: deliver the research handoff and defend it in a 15-minute review. The mentor should choose one leakage risk, one uncertainty claim and one alternative explanation for you to investigate.",
+      "review_schedule_days": [
+        1,
+        7,
+        21
+      ],
+      "source_ids": [
+        "fpp-toolbox",
+        "nist-regression",
+        "nist-autocorrelation"
+      ]
+    }
+  ]
+}

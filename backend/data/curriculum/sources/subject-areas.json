@@ -1,0 +1,31 @@
+{
+  "source_url": "https://nces.ed.gov/scedfinder/Home/Browse?AspxAutoDetectCookieSupport=1",
+  "retrieved_at": "2026-11-11",
+  "extraction_method": "Official NCES SCED Finder subject headings, inspected through web search/open. Finder exposes Version 12.0 courses; only its stable subject-area labels are used. Every prefix is independently reconciled against the Version 13.0 workbook.",
+  "subjects": {
+    "01": "English Language and Literature",
+    "02": "Mathematics",
+    "03": "Life and Physical Sciences",
+    "04": "Social Sciences and History",
+    "05": "Visual and Performing Arts",
+    "07": "Religious Education and Theology",
+    "08": "Physical, Health, and Safety Education",
+    "09": "Military Science",
+    "10": "Information Technology",
+    "11": "Communication and Audio/Visual Technology",
+    "12": "Business and Marketing",
+    "13": "Manufacturing",
+    "14": "Health Care Sciences",
+    "15": "Public, Protective, and Government Services",
+    "16": "Hospitality and Tourism",
+    "17": "Architecture and Construction",
+    "18": "Agriculture, Food, and Natural Resources",
+    "19": "Human Services",
+    "20": "Transportation, Distribution and Logistics",
+    "21": "Engineering and Technology",
+    "22": "Miscellaneous",
+    "23": "Non-Subject-Specific",
+    "24": "World Languages",
+    "25": "Integrative Learning"
+  }
+}

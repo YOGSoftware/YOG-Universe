@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Where YOG Universe saves practice, what happens when you connect to a school or accept an invitation, and how to clear or request records.">
+  <title>Privacy and sharing · YOG Universe</title>
+  <!-- Self-contained so the same notice works inside the offline download. -->
+  <style>
+    :root {
+      color-scheme: light;
+      font: 100%/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #39374f;
+      background: #fbfaff;
+      --ink: #201d3b;
+      --purple: #4f3ab3;
+      --line: #ddd9ec;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 70rem; margin: auto; padding: 0 clamp(1.15rem, 4vw, 3rem); }
+    a { color: var(--purple); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #985605; outline-offset: 4px; }
+    h1, h2, strong, .brand { color: var(--ink); }
+    h1, h2 { line-height: 1.12; text-wrap: balance; }
+    h1 { font-size: clamp(2.3rem, 6vw, 4.25rem); letter-spacing: -.055em; margin: 0; }
+    h2 { font-size: 1.55rem; letter-spacing: -.03em; margin: 0 0 .85rem; }
+    p { margin: .7rem 0 0; }
+    svg { width: 1.7rem; height: 1.7rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .mast, footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; font-size: .92rem; }
+    .mast { padding: 1.35rem 0; border-bottom: 1px solid var(--line); color: #585574; }
+    .brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.07rem; font-weight: 750; text-decoration: none; }
+    .brand svg { color: var(--purple); }
+    header { padding: clamp(2rem, 5vw, 3.5rem) 0 1.8rem; }
+    header p { font-size: clamp(1.08rem, 2vw, 1.25rem); max-width: 53rem; }
+    .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+    .overview a { display: block; background: white; padding: 1.4rem; text-decoration: none; color: inherit; line-height: 1.5; }
+    .overview a:hover, .overview a:focus-visible { background: #f3f0ff; outline-offset: -4px; }
+    .overview strong { display: block; margin: .5rem 0 .35rem; font-size: 1.08rem; letter-spacing: -.02em; }
+    .overview strong::after { content: ' ↓'; color: var(--purple); }
+    .overview svg { display: block; color: #127161; }
+    .overview a:nth-child(2) svg { color: var(--purple); }
+    .overview a:nth-child(3) svg { color: #a45217; }
+    main { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); margin: 3rem 0; }
+    .contents { position: sticky; top: 1.5rem; align-self: start; font-size: .94rem; }
+    .contents strong { display: block; margin-bottom: .5rem; }
+    .contents a { display: block; padding: .36rem 0; }
+    section { max-width: 43rem; scroll-margin-top: 1.5rem; }
+    section + section { border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 2rem; }
+    section:target h2 { color: var(--purple); }
+    address { margin-top: 1rem; font-style: normal; }
+    code { overflow-wrap: anywhere; font-size: .95em; }
+    footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2rem; }
+    @media (max-width: 48rem) {
+      .overview, main { grid-template-columns: 1fr; }
+      .overview a { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; padding: 1rem; }
+      .overview svg { grid-row: span 2; }
+      .overview strong { margin: 0 0 .15rem; }
+      main { margin: 1.75rem 0; gap: 1.75rem; }
+      .contents { position: static; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+      .contents a { display: inline-block; margin-right: 1rem; }
+    }
+    @media print {
+      body, .overview { background: white; }
+      .contents, .overview, footer { display: none; }
+      main { display: block; margin: 0; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="mast">
+    <a class="brand" href="https://yogsoftware.com/universe/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="12" ry="3.5" transform="rotate(-32 12 12)"/></svg>
+      YOG Universe
+    </a>
+    <span>Updated <time datetime="2026-12-16">December 16, 2026</time></span>
+  </div>
+  <header>
+    <h1>Privacy and sharing</h1>
+    <p>You can study on your computer without an account. YOG Software LLC publishes the app and website. We don’t receive your local practice answers or host your school’s student records.</p>
+  </header>
+  <nav class="overview" aria-label="Where your information goes">
+    <a href="#practice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M2 20h20M9 10l2 2 4-4"/></svg>
+      <strong>On your device</strong>
+      <span>Your browser can save practice. Anyone using that profile may see it.</span>
+    </a>
+    <a href="#school">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>
+      <strong>On a school server</strong>
+      <span>The school host receives requests and answers, even from guests using its site.</span>
+    </a>
+    <a href="#web">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+      <strong>When you download</strong>
+      <span>GitHub delivers the ZIP and receives your IP address and request details.</span>
+    </a>
+  </nav>
+  <main>
+    <nav class="contents" aria-label="Privacy topics">
+      <strong>In this notice</strong>
+      <a href="#practice">Practice and deletion</a>
+      <a href="#families">Children and families</a>
+      <a href="#school">Schools and accounts</a>
+      <a href="#sharing">Invitations</a>
+      <a href="#web">Website and downloads</a>
+      <a href="#contact">Contact and requests</a>
+    </nav>
+    <div>
+      <section id="practice">
+        <h2>Practice and deletion</h2>
+        <p><strong>Website math demos.</strong> These static pages save completed checks and the last lesson you opened in each lab in your browser. Importing a progress file reads it on your device. To remove bookmarks and checks for all three demos, open <strong>Progress → Clear progress → Clear all checks</strong>.</p>
+        <p><strong>Study studio.</strong> The open-source studio uses static HTML, CSS and JavaScript. It can save grade band, goals, plans, lesson progress, reflections and course drafts in browser storage. Use <strong>Settings → Reset practice space</strong> to clear this practice record.</p>
+        <p><strong>Desktop library.</strong> The full download also runs a Python service on your computer. It handles lesson requests and answer checks locally. Your browser can store grade choices, practice history, study plans and downloaded lesson packs.</p>
+        <p>Browser records can last between visits. To remove them, clear site data for the address you used in each browser profile. The website, local app and school site have separate storage. Delete exported files separately. Clearing browser data leaves school databases and backups in place.</p>
+      </section>
+      <section id="families">
+        <h2>Children and families</h2>
+        <p><strong>If you’re a student,</strong> leave names, contact details and other private information out of practice answers. Ask a parent or guardian before signing in, accepting an invitation, emailing us or posting online. You can keep practicing as a guest.</p>
+        <p><strong>Parents and guardians</strong> can ask the operator holding a child’s records to explain its practices, review or correct information, request deletion, or object to further collection, use or sharing. Contact the school for school records and <a href="#contact">YOG Software</a> for information sent to us. Available rights and retention duties depend on the situation.</p>
+        <p><strong>For schools and other operators.</strong> Identify who runs the service and give families your own notice and contact details. Limit collection and access, protect records, and document why each record is needed and when you will delete it. Before collecting personal information from children under 13, check whether COPPA applies and obtain any required verifiable parental consent. Rely on school authorization only where permitted.</p>
+        <p>The desktop launcher disables new learner registration by default. Enabling it does not verify consent or authorization.</p>
+        <p><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-312">U.S. children’s privacy rule (COPPA)</a> · <a href="https://studentprivacy.ed.gov/ferpa">U.S. education records guidance (FERPA)</a></p>
+      </section>
+      <section id="school">
+        <h2>Schools and accounts</h2>
+        <p><strong>Check the address.</strong> If you open School on someone else’s server, that host receives network requests, including your IP address. Even as a guest, you may send grade, state, study preferences, searches and answers so it can show lessons and check work. For the local desktop launcher, these requests go to <code>127.0.0.1</code> on your computer.</p>
+        <p><strong>When you sign in,</strong> the selected server receives your credentials. It keeps account details such as email, display name, password hash and role. School and Quant share an account and session cookie. The studio uses a session token in memory. Sessions default to 24 hours. Sign out on shared devices. If the server cannot confirm sign-out, a session can remain valid until it expires.</p>
+        <p>The operator can store enrollments, plans, submissions, review comments and in-app credits. Reviewers and administrators can read submitted work across accounts. To manage access and limit abuse, the server also processes technical logs, session records and hashed identifiers derived from network addresses or accounts.</p>
+        <p><strong>Who can remove records?</strong> The household or school running the installation controls its database, logs and backups. The desktop default is <code>learning.sqlite3</code> in the profile listed in <strong>GETTING-STARTED.md</strong>. Upgrades may create backups. The app has no scheduled deletion of individual student records. Ask the operator who has access, how long it keeps each copy and how to request changes or deletion.</p>
+      </section>
+      <section id="sharing">
+        <h2>Invitations and lesson packs</h2>
+        <p>Check the sender and address first. Downloading a pack sends the invitation key directly to that host without school sign-in cookies. The host or gateway can see and log your network address. Your browser saves the sender’s address and selected lessons, including any activity the host added.</p>
+        <p>Anyone with a valid invitation can use it. Share it privately and include only materials you have permission to distribute. Leave out names, contact details and student work. Invitations expire after seven days. The host can revoke access sooner. Recipients keep existing copies. If a pack contains private or unauthorized content, stop sharing, remove it from Community, delete any exports and contact the sender or school.</p>
+      </section>
+      <section id="web">
+        <h2>Website and downloads</h2>
+        <p><strong>GitHub Pages</strong> serves yogsoftware.com and logs visitor IP addresses for security. GitHub also hosts the public source repository and generates the ZIP from its main branch. It can process IP addresses, browser details, request times, cookies and account activity under its own policies. Repository maintainers can see aggregate traffic statistics. Public issues, comments and attachments can be read by anyone.</p>
+        <p>Our pages have no advertising scripts, third-party analytics or download tracker. We don’t track visitors across websites or use practice data for targeted ads. The pages work the same with Do Not Track enabled. External sites may collect information across visits under their own policies.</p>
+        <p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a> · <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a></p>
+        <p><strong>Setup and optional services.</strong> The full launcher normally contacts a Python package registry on first setup and when dependencies change. The registry receives network and package requests. The included guide covers offline installation. Opening outside links or the API documentation can contact other sites for content and display resources. Read-aloud passes lesson text to your device’s speech service, which may process it online.</p>
+      </section>
+      <section id="contact">
+        <h2>Contact and requests</h2>
+        <p>For questions about our website, a published file, or access, correction or deletion of information you sent us, contact YOG Software LLC. Your email address, message and attachments reach us and our email provider so we can handle your request. Ask us about retention of correspondence. We cannot look up or erase records held on independent installations.</p>
+        <p>Include the page or material title and a short description. <strong>Leave out student records, passwords and invitation keys.</strong> If you believe a child has sent personal information to us, have an adult contact us promptly.</p>
+        <address>YOG Software LLC · California, USA<br>
+          <a href="mailto:office@yogsoftware.com">office@yogsoftware.com</a> · <a href="tel:+16572233228">(657) 223-3228</a>
+        </address>
+        <p>We post material changes to this notice and update the date above. Downloaded copies may be older. <a href="https://yogsoftware.com/universe/privacy.html">Check the current notice online</a>.</p>
+      </section>
+    </div>
+  </main>
+  <footer><a href="#top">Back to top ↑</a><a href="https://yogsoftware.com/universe/">YOG Universe download and setup</a></footer>
+</body>
+</html>

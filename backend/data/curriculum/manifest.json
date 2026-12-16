@@ -1,0 +1,219 @@
+{
+  "archived_course_rows_excluded": 497,
+  "change_status_counts": {
+    "Editorial Update": 7,
+    "New Course": 6,
+    "No Change": 1733,
+    "Recode; Substantive Change": 1,
+    "Substantive Change": 43,
+    "Title Change": 1
+  },
+  "course_count": 1791,
+  "current_release_verified_at": "2026-11-12",
+  "explicit_grade_count": 144,
+  "grade_encoding": {
+    "-1": "Pre-kindergarten",
+    "0": "Kindergarten",
+    "1..12": "Explicit numbered grade",
+    "null": "Not specified by the source course title"
+  },
+  "id": "nces-sced-13.0",
+  "normalization": [
+    "Read only SCED 13.0 columns A:D; retain original one-based workbook row numbers.",
+    "Restore five-digit codes with leading zeros and sort by code; subject area is the first two digits.",
+    "Trim only leading/trailing whitespace from titles, descriptions and change statuses; preserve source wording and interior text.",
+    "Copy explicit title grades only; preserve all active codes including 14 pre-kindergarten classifications. Do not infer generic grade eligibility.",
+    "content_sha256 hashes each row without the hash field using UTF-8, sorted JSON keys, compact separators and unescaped Unicode.",
+    "normalized_sha256 hashes the entire courses.json file bytes, including its final newline."
+  ],
+  "normalized_file": "courses.json",
+  "normalized_sha256": "2fc7b23cd61aaa9a9fced60ddbeb46a54e9ab2a1d2759083ff48275294e9708d",
+  "prekindergarten_course_count": 14,
+  "publisher": "U.S. Department of Education, Institute of Education Sciences, National Center for Education Statistics",
+  "rebuild_command": "python scripts/prepare_sced.py --check",
+  "retrieved_at": "2026-11-12",
+  "rights": {
+    "attribution": "National Center for Education Statistics, U.S. Department of Education, School Courses for the Exchange of Data Version 13.0.",
+    "basis": "Official NCES-produced course-classification descriptions. The workbook identifies NCES staff as its completers; the IES Style Guide states that material originally created or produced by the Department is public domain. No separate restrictions appear in the selected active-course sheet.",
+    "policy_location": "IES Style Guide, printed page 14, Copyright",
+    "policy_url": "https://nces.ed.gov/statprog/styleguide/pdf/styleguide_body.pdf",
+    "scope": "NCES classification metadata and source descriptions only; no license or endorsement of underlying AP/IB/vendor curricula, trademarks, artwork or logos is asserted.",
+    "source_authorship_location": "Overview!A9",
+    "source_authorship_statement": "SCED Version 13.0 was completed by staff at the National Center for Education Statistics, based on the activities of the SCED Working Group prior to February, 2025. The Working Group consulted with subject matter experts to develop course descriptions for all newly-added SCED courses.",
+    "status": "public_domain_us_government_material",
+    "supplementary_policy_url": "https://www.ed.gov/about/contact-us/faqs/Publications"
+  },
+  "schema_version": 1,
+  "scope": "Complete active national SCED13 course classification; prior-to-secondary and secondary courses. Not a state adoption, availability, enrollment, standards-alignment, or actual-offering inventory.",
+  "source_downloaded_at": "2026-11-11",
+  "source_file": "sources/SCEDv13File_508.xlsx",
+  "source_notes": [
+    "The source Overview A3 label says SCED 12.0, but its description, Overview title/A9, active sheet name and official Current SCED File page identify Version 13.0; the label is retained unchanged in the workbook.",
+    "SCED Finder currently browses Version 12.0; course records are therefore sourced exclusively from the official Version 13.0 workbook. Finder contributes only the subject-heading labels."
+  ],
+  "source_page": "https://ies.ed.gov/use-work/non-data-collection-program/nfes-national-forum-education-statistics/school-courses-exchange-data-sced",
+  "source_row_range": {
+    "first": 2,
+    "last": 1792
+  },
+  "source_sha256": "7d15439b558caf74e95d0f8f5d0226a342ecce8992573ebd815b755bbe1058ef",
+  "source_sheet": "SCED 13.0",
+  "source_url": "https://ies.ed.gov/sites/default/files/national-forum-education-statistics-nfes/document/2025/11/SCEDv13File_508.xlsx",
+  "state_offerings_included": false,
+  "subject_count": 24,
+  "subject_labels_source": {
+    "extraction_method": "Official NCES SCED Finder subject headings, inspected through web search/open. Finder exposes Version 12.0 courses; only its stable subject-area labels are used. Every prefix is independently reconciled against the Version 13.0 workbook.",
+    "retrieved_at": "2026-11-11",
+    "source_url": "https://nces.ed.gov/scedfinder/Home/Browse?AspxAutoDetectCookieSupport=1",
+    "subjects": {
+      "01": "English Language and Literature",
+      "02": "Mathematics",
+      "03": "Life and Physical Sciences",
+      "04": "Social Sciences and History",
+      "05": "Visual and Performing Arts",
+      "07": "Religious Education and Theology",
+      "08": "Physical, Health, and Safety Education",
+      "09": "Military Science",
+      "10": "Information Technology",
+      "11": "Communication and Audio/Visual Technology",
+      "12": "Business and Marketing",
+      "13": "Manufacturing",
+      "14": "Health Care Sciences",
+      "15": "Public, Protective, and Government Services",
+      "16": "Hospitality and Tourism",
+      "17": "Architecture and Construction",
+      "18": "Agriculture, Food, and Natural Resources",
+      "19": "Human Services",
+      "20": "Transportation, Distribution and Logistics",
+      "21": "Engineering and Technology",
+      "22": "Miscellaneous",
+      "23": "Non-Subject-Specific",
+      "24": "World Languages",
+      "25": "Integrative Learning"
+    }
+  },
+  "subjects": [
+    {
+      "code": "01",
+      "course_count": 101,
+      "title": "English Language and Literature"
+    },
+    {
+      "code": "02",
+      "course_count": 87,
+      "title": "Mathematics"
+    },
+    {
+      "code": "03",
+      "course_count": 97,
+      "title": "Life and Physical Sciences"
+    },
+    {
+      "code": "04",
+      "course_count": 122,
+      "title": "Social Sciences and History"
+    },
+    {
+      "code": "05",
+      "course_count": 169,
+      "title": "Visual and Performing Arts"
+    },
+    {
+      "code": "07",
+      "course_count": 22,
+      "title": "Religious Education and Theology"
+    },
+    {
+      "code": "08",
+      "course_count": 82,
+      "title": "Physical, Health, and Safety Education"
+    },
+    {
+      "code": "09",
+      "course_count": 24,
+      "title": "Military Science"
+    },
+    {
+      "code": "10",
+      "course_count": 88,
+      "title": "Information Technology"
+    },
+    {
+      "code": "11",
+      "course_count": 44,
+      "title": "Communication and Audio/Visual Technology"
+    },
+    {
+      "code": "12",
+      "course_count": 73,
+      "title": "Business and Marketing"
+    },
+    {
+      "code": "13",
+      "course_count": 45,
+      "title": "Manufacturing"
+    },
+    {
+      "code": "14",
+      "course_count": 58,
+      "title": "Health Care Sciences"
+    },
+    {
+      "code": "15",
+      "course_count": 37,
+      "title": "Public, Protective, and Government Services"
+    },
+    {
+      "code": "16",
+      "course_count": 40,
+      "title": "Hospitality and Tourism"
+    },
+    {
+      "code": "17",
+      "course_count": 53,
+      "title": "Architecture and Construction"
+    },
+    {
+      "code": "18",
+      "course_count": 71,
+      "title": "Agriculture, Food, and Natural Resources"
+    },
+    {
+      "code": "19",
+      "course_count": 61,
+      "title": "Human Services"
+    },
+    {
+      "code": "20",
+      "course_count": 43,
+      "title": "Transportation, Distribution and Logistics"
+    },
+    {
+      "code": "21",
+      "course_count": 61,
+      "title": "Engineering and Technology"
+    },
+    {
+      "code": "22",
+      "course_count": 34,
+      "title": "Miscellaneous"
+    },
+    {
+      "code": "23",
+      "course_count": 13,
+      "title": "Non-Subject-Specific"
+    },
+    {
+      "code": "24",
+      "course_count": 353,
+      "title": "World Languages"
+    },
+    {
+      "code": "25",
+      "course_count": 13,
+      "title": "Integrative Learning"
+    }
+  ],
+  "title": "NCES School Courses for the Exchange of Data (SCED) Version 13.0",
+  "version": "13.0"
+}

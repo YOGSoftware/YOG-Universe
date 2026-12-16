@@ -1,0 +1,29 @@
+export const icon = (name, cls = '') => {
+ const paths = {
+ leaf:'M12 21V10m0 5C5 15 3 10 4 4c7 0 9 4 8 11Zm0-6c0-5 5-7 9-6 0 6-4 9-9 6Z',
+ home:'m3 10 9-7 9 7v10H3Zm6 10v-7h6v7',compass:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm4-16-3 7-7 3 3-7Z',
+ route:'M5 3v11a5 5 0 0 0 10 0V9m-3 0h6M5 3h.01M15 21h.01',book:'M12 5C8 3 4 3 2 4v15c3-1 6-1 10 1 4-2 7-2 10-1V4c-3-1-6-1-10 1Zm0 0v15',
+ medal:'m8 3-2 6 6 4 6-4-2-6M9 3l3 7 3-7M12 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z',
+ coin:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-16v12m4-10h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8',
+ spark:'m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Zm8 0v4m-2-2h4',arrow:'M4 12h16m-6-6 6 6-6 6',chevron:'m9 5 7 7-7 7',
+ check:'m5 12 4 4L19 6',close:'m6 6 12 12M6 18 18 6',calendar:'M4 5h16v16H4Zm0 5h16M8 2v5m8-5v5',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-15v6l4 2',
+ search:'M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm6-2 6 6',bookmark:'M6 3h12v19l-6-4-6 4Z',settings:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-14v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+ users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-3a7 7 0 0 1 14 0v3m1-17a4 4 0 0 1 0 8m2 3a5 5 0 0 1 3 5',
+ shield:'m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6Zm-5 9 4 4 6-7',download:'M12 2v14m-5-5 5 5 5-5M3 16v5h18v-5',plus:'M12 4v16M4 12h16',menu:'M3 6h18M3 12h18M3 18h18',logout:'M9 3H3v18h6m5-15 6 6-6 6M8 12h12',help:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 0 20Zm-3-14c0-4 7-4 7 0 0 3-4 3-4 6m0 4h.01',pencil:'m4 16 12-12 4 4L8 20H4Zm10-10 4 4',flask:'M9 2h6m-5 0v7L3 20c0 1 1 2 2 2h14c1 0 2-1 2-2L14 9V2M7 15h10',planet:'M18 5A9 9 0 1 0 4 17M7 3a9 9 0 0 1 14 12M2 19c-3-4 19-18 21-14 2 4-19 18-21 14',shapes:'m6 2 5 8H1ZM14 3h8v8h-8ZM8 22a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm8-7h6v6h-6',heart:'M12 21S1 14 1 7a6 6 0 0 1 11-3A6 6 0 0 1 23 7c0 7-11 14-11 14Z'
+ };
+ return `<svg class="icon ${cls}" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name] || paths.spark}"/></svg>`;
+};
+export function gardenArt(big=false){return `<svg viewBox="0 0 ${big?'330 300':'300 150'}" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g ${big?'':'transform="translate(30,-78) scale(.8)"'}>
+<circle cx="190" cy="126" r="98" fill="#DCE5CB"/><circle cx="236" cy="52" r="24" fill="#F3D272"/><circle cx="236" cy="52" r="34" stroke="#F3D272" stroke-dasharray="2 8"/>
+<path d="M30 269c36-40 61-20 83-39 31-28 1-53 50-63 42-8 75 18 135-11v144H30Z" fill="#CBD7B5"/>
+<path d="M101 300c-50-54 78-40 73-74-6-28-76-11-66-42 5-15 25-20 47-19" stroke="#F7F4DB" stroke-width="25"/>
+<path d="M231 244v-88" stroke="#5C7B4B" stroke-width="5"/><path d="M232 200c-28 0-49-23-43-51 28-1 49 23 43 51Z" fill="#72925A"/><path d="M233 179c-5-30 17-47 42-43 2 26-18 47-42 43Z" fill="#466F43"/>
+<path d="M60 212v-60" stroke="#64844D" stroke-width="4"/><path d="M61 181c-28-2-34-19-28-38 24 1 33 20 28 38Z" fill="#729858"/><path d="M61 167c0-24 16-33 33-26-2 21-13 32-33 26Z" fill="#9CB77A"/>
+<path d="M254 262v-33" stroke="#789258" stroke-width="3"/><circle cx="254" cy="221" r="11" fill="#EEAF77"/><circle cx="254" cy="220" r="4" fill="#F9DC94"/>
+<g transform="translate(113 82) rotate(-10)"><path d="M0 5C19-1 33 2 46 10v62C28 63 15 63 0 68Z" fill="#FFFCED" stroke="#66835C" stroke-width="2"/><path d="M46 10C61 3 77 7 88 13v62c-13-7-28-8-42-3Z" fill="#F3EACC" stroke="#66835C" stroke-width="2"/><path d="m12 22 22 3m-22 9 22 3m-22 9 16 2M57 24l19 3M57 36l19 3M57 48l13 2" stroke="#A5B296" stroke-width="2" stroke-linecap="round"/><path d="m64 9 1 20 7-4 7 6V11" fill="#E8A16E"/></g>
+<path d="m89 56 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#769660"/><path d="m278 108 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ECBA71"/><circle cx="78" cy="112" r="3" fill="#DFA16A"/><circle cx="284" cy="201" r="3" fill="#72925A"/>
+</g></svg>`}
+export function lessonArt(subject){
+ const art={science:`<ellipse cx="150" cy="117" rx="82" ry="9" fill="#B7CFAB"/><path d="M144 116V56" stroke="#527345" stroke-width="4"/><path d="M145 89c-32 0-47-23-41-46 27-1 44 17 41 46Z" fill="#7C9D60"/><path d="M146 68c-4-29 18-47 44-40 0 29-22 46-44 40Z" fill="#426D43"/><path d="M205 113V88" stroke="#7A965E" stroke-width="3"/><circle cx="205" cy="81" r="12" fill="#EDBD75"/><circle cx="205" cy="81" r="4" fill="#F8DE9D"/><circle cx="84" cy="32" r="14" fill="#F8DE9D"/><path d="m66 85 2 5 5 2-5 2-2 5-2-5-5-2 5-2" fill="#9BB87B"/>`,math:`<ellipse cx="149" cy="119" rx="92" ry="8" fill="#DFD6BC"/><rect x="77" y="48" width="53" height="63" rx="6" fill="#D99166" transform="rotate(-12 77 48)"/><path d="m162 32 48 77h-94Z" fill="#D6B767"/><circle cx="207" cy="93" r="24" fill="#8DA48C"/><path d="M101 63v23m-11-12h23" stroke="#FBEED4" stroke-width="4"/><path d="M166 63v17m-8-8h16" stroke="#F9EBC0" stroke-width="3"/><circle cx="228" cy="35" r="6" fill="#E5BF7E"/><path d="m70 22 2 7 7 2-7 2-2 7-2-7-7-2 7-2" fill="#A8AC8C"/>`,reading:`<ellipse cx="150" cy="118" rx="90" ry="8" fill="#D5CEDC"/><g transform="translate(68 30) rotate(-7)"><rect x="0" y="5" width="124" height="76" rx="5" fill="#9689AE"/><path d="M5 0c20-7 42-4 57 5 20-8 37-8 57 0v70c-21-6-39-5-57 2-22-8-39-9-57-2Z" fill="#FEF8E7"/><path d="M62 5v72M16 16l34 4m-34 8 34 4m-34 8 25 4m30-22 34 2m-34 10 34 2m-34 10 25 2" stroke="#B7ACBC" stroke-width="2"/><path d="M86 2v26l8-5 7 5V1" fill="#E5AE78"/></g><path d="m218 39 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#C1AACD"/>`,creative:`<ellipse cx="150" cy="118" rx="90" ry="8" fill="#DAD1BC"/><rect x="91" y="18" width="95" height="96" rx="5" fill="#FFF9E8" transform="rotate(8 91 18)"/><circle cx="125" cy="55" r="15" fill="#EDC76D"/><path d="m93 104 25-31 21 18 17-26 20 39Z" fill="#A4B689"/><path d="m199 29-28 79 9 3 29-78-1-8Z" fill="#E79B75"/><path d="m171 108 1 12 8-9Z" fill="#536D51"/><path d="m74 47 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#B7AE82"/>`};
+ return `<svg viewBox="0 0 300 136" fill="none" aria-hidden="true">${art[subject]||art.creative}</svg>`;
+}
